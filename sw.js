@@ -1,5 +1,5 @@
 const PREFIX='wow-navigator:'+self.registration.scope+':';
-const CACHE=PREFIX+'1.9.0';
+const CACHE=PREFIX+'1.10.0';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 const home=new URL('./index.html',self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'}))))));
