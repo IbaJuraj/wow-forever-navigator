@@ -1,2 +1,2 @@
-# WoW Forever Navigator 1.8
-Neoficiálny slovenský plánovač ciest za Alianciu. Statická PWA, bez analytiky a bez serverového ukladania herného profilu. Časy sú orientačné. Databáza a algoritmus z verzie 1.7. Nastavenia sú uložené v prehliadači, nie synchronizované. Prvé načítanie cez HTTPS vyžaduje internet. Offline dostupnosť závisí od zachovania úložiska prehliadača.
+# WoW Forever Navigator 1.9
+Offline PWA pre Alianciu. UX: vyhľadávanie podľa názvu miesta aj oblasti, rýchle prehodenie smeru cesty, výsledok nad nastaveniami. Zachované údaje z 1.8, presuny a správa 35 leteckých bodov. Časy sú orientačné. Údaje o objavených bodoch sú uložené v prehliadači.
