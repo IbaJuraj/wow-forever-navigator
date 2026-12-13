@@ -1,0 +1,77 @@
+import json
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+URL = "http://127.0.0.1:8765/"
+ORIGINAL = "wowForeverRoutesV17"
+SECOND = ORIGINAL + ":second"
+KNOWN = ["SW","IF","LA","DS","SH","BB","MH","TE","RP","SS","CC","FK"]
+seed = {"known": KNOWN, "className": "shaman", "level": 35, "speed":"ability", "trained":True}
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    context = browser.new_context(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True, device_scale_factor=3)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(URL)
+    page.evaluate("([key,data])=>localStorage.setItem(key,JSON.stringify(data))",[ORIGINAL,seed])
+    page.reload()
+    expect(page.locator("body")).to_have_class("js-ready")
+    expect(page.locator("#overviewCount11")).to_have_text("12/35")
+    expect(page.locator("#overviewCharacter11")).to_contain_text("35")
+    expect(page.locator("#overviewContinents11")).to_have_text("Eastern Kingdoms 12/17 · Kalimdor 0/18")
+    page.locator("#overviewKnown11").click()
+    expect(page.locator("#knownList input")).to_have_count(12)
+    page.locator("#fpSearch").fill("Western")
+    expect(page.locator("#knownList input")).to_have_count(1)
+    page.locator("#clearSearch11").click()
+    expect(page.locator("#knownList input")).to_have_count(12)
+    page.locator("#fpFilter").select_option("all")
+    page.locator("#continent11").select_option("ek")
+    page.locator("#mapMode11").click()
+    expect(page.locator(".map-marker11")).to_have_count(17)
+    page.locator("#mapPlus11").click()
+    expect(page.locator("#mapReset11")).to_have_text("125 %")
+    page.locator("#mapFull11").click()
+    expect(page.locator("#fpPanel11")).to_have_class("panel map-full11")
+    page.locator("#listMode11").click()
+    expect(page.locator("#fpPanel11")).to_have_class("panel")
+    page.locator("#mapMode11").click()
+    page.locator("#mapReset11").click()
+    page.locator('[data-point="NK"]').click(force=True)
+    expect(page.locator("#mapTitle11")).to_contain_text("Nethergarde")
+    page.locator("#mapToggle11").click()
+    expect(page.locator("#navCount11")).to_have_text("13/35")
+    page.locator("#mapTo11").click()
+    expect(page.locator("#to")).to_have_value("Nethergarde Keep · Blasted Lands")
+    assert set(page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).known",ORIGINAL))==set(KNOWN+["NK"])
+    page.locator("#profileSelect11").select_option("second")
+    expect(page.locator("#overviewCount11")).to_have_text("0/35")
+    page.locator('[data-go11="fp"]').click()
+    page.locator("#listMode11").click()
+    page.locator("#knownList input[value=SW]").check()
+    expect(page.locator("#navCount11")).to_have_text("1/35")
+    assert page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).known",SECOND)==["SW"]
+    page.locator("#profileSelect11").select_option("original")
+    expect(page.locator("#overviewCount11")).to_have_text("13/35")
+    page.locator('[data-view="settings"]').click()
+    page.locator("#export").evaluate("e=>e.closest('details').open=true")
+    page.locator("#export").click()
+    value=page.locator("#profile").input_value()
+    assert set(value.removeprefix("WOWFP1:").split(","))==set(KNOWN+["NK"])
+    page.locator("#profile").fill("bad data")
+    page.locator("#import").click()
+    expect(page.locator("#profileStatus")).to_contain_text("Neplatný")
+    page.wait_for_function("navigator.serviceWorker.controller !== null")
+    page.wait_for_function("caches.keys().then(keys=>keys.some(k=>k.endsWith('1.11.0-preview4')))")
+    context.set_offline(True)
+    page.reload()
+    expect(page.locator("#overviewCount11")).to_have_text("13/35")
+    context.set_offline(False)
+    page.evaluate("(k)=>localStorage.setItem(k,'corrupt-test')",ORIGINAL)
+    page.reload()
+    expect(page.locator("#profileError11")).to_be_visible()
+    assert page.evaluate("(k)=>localStorage.getItem(k)",ORIGINAL)=="corrupt-test"
+    assert not errors, errors
+    browser.close()
+    print("PASS: mobile Chromium, profiles, map/list, filters, route, backup, offline reload, corruption guard")

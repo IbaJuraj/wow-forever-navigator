@@ -35,3 +35,5 @@ Deferred indefinitely: quest helper, gear calculator, achievement tracker, aucti
 ## 1.11 preview 4
 
 Original vector sketch added as a non-geographic illustrative background, with schematic area highlights. Actual game artwork not bundled: OpenMap explicitly excludes Blizzard textures from MIT. Optional local image is session-only and calibrated using two specified flight points; no upload or persistence. This is approximate and not a verified geographic layer. Marker detail can be dismissed. Model comparison and JS/SW parse passed. Real browser and physical iPhone acceptance still pending.
+
+Browser regression suite prepared for mobile Chromium (not physical iPhone). It exercises seeded original and secondary profiles, map/list, filters, route selection, backup, offline reload and corrupt-data protection. CI result must be checked before release.

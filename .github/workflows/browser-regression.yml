@@ -1,0 +1,22 @@
+name: Navigator browser regression
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps chromium
+      - name: Run local mobile browser test
+        run: |
+          python -m http.server 8765 > /tmp/navigator-server.log 2>&1 &
+          python tests/browser_regression.py
