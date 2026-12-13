@@ -21,3 +21,12 @@ jobs:
           python -m http.server 8765 > /tmp/navigator-server.log 2>&1 &
           for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           python tests/browser_regression.py
+      - name: Package isolated RC1 static site
+        run: |
+          mkdir -p rc1-preview
+          cp index.html sw.js manifest.webmanifest icon-180.png icon-192.png icon-512.png rc1-preview/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wow-navigator-1.11-rc1-preview
+          path: rc1-preview/
+          retention-days: 7

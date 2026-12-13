@@ -37,3 +37,7 @@ Deferred indefinitely: quest helper, gear calculator, achievement tracker, aucti
 Original vector sketch added as a non-geographic illustrative background, with schematic area highlights. Actual game artwork not bundled: OpenMap explicitly excludes Blizzard textures from MIT. Optional local image is session-only and calibrated using two specified flight points; no upload or persistence. This is approximate and not a verified geographic layer. Marker detail can be dismissed. Model comparison and JS/SW parse passed. Real browser and physical iPhone acceptance still pending.
 
 Browser regression suite prepared for mobile Chromium (not physical iPhone). It exercises seeded original and secondary profiles, map/list, filters, route selection, backup, offline reload and corrupt-data protection. CI result must be checked before release.
+
+## 1.11 RC1
+
+Preview 4 mobile Chromium regression completed successfully in GitHub Actions run 49148450685 after pinning Ubuntu 24.04. RC1 simplifies navigation, adds discovery progress, improves narrow display layout, removes invented coastline while keeping coordinate highlights and optional session-only local image. Coordinates and route graph unchanged. Adds five viewport regression checks and a static preview artifact; no public deployment. Exact geographic art/boundaries and five indicative coordinates remain unresolved; physical iPhone and RC1 CI pending. No merge.

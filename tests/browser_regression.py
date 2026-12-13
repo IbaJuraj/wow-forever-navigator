@@ -63,7 +63,7 @@ with sync_playwright() as pw:
     page.locator("#import").click()
     expect(page.locator("#profileStatus")).to_contain_text("Neplatný")
     page.wait_for_function("navigator.serviceWorker.controller !== null")
-    page.wait_for_function("caches.keys().then(keys=>keys.some(k=>k.endsWith('1.11.0-preview4')))")
+    page.wait_for_function("caches.keys().then(keys=>keys.some(k=>k.endsWith('1.11.0-rc1')))")
     context.set_offline(True)
     page.reload()
     expect(page.locator("#overviewCount11")).to_have_text("13/35")
@@ -73,5 +73,27 @@ with sync_playwright() as pw:
     expect(page.locator("#profileError11")).to_be_visible()
     assert page.evaluate("(k)=>localStorage.getItem(k)",ORIGINAL)=="corrupt-test"
     assert not errors, errors
+    context.close()
+    # Independent clean profiles for mobile/desktop layout checks.
+    for width,height in [(320,568),(390,844),(430,932),(768,1024),(1280,800)]:
+        c=browser.new_context(viewport={"width":width,"height":height})
+        p=c.new_page()
+        p.goto(URL)
+        expect(p.locator("#overviewProgress11")).to_have_attribute("max","35")
+        for view in ["overview","fp","route","settings"]:
+            p.locator('[data-view="'+view+'"]').click()
+            assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), (width,view)
+        p.locator('[data-view="fp"]').click()
+        p.locator("#continent11").select_option("all")
+        p.locator("#fpFilter").select_option("all")
+        p.locator("#mapMode11").click()
+        expect(p.locator(".map-marker11")).to_have_count(35)
+        p.locator("#continent11").select_option("kal")
+        expect(p.locator(".map-marker11")).to_have_count(18)
+        p.locator("#mapFull11").click()
+        p.locator("#listMode11").click()
+        expect(p.locator("#knownList")).to_be_visible()
+        c.close()
+        print("PASS layout:",width,height)
     browser.close()
     print("PASS: mobile Chromium, profiles, map/list, filters, route, backup, offline reload, corruption guard")
