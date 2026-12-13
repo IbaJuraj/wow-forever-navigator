@@ -55,12 +55,39 @@ h1{font-size:clamp(25px,4vw,32px);margin:4px 0 2px}
 #fpTotals11{margin:6px 0;font-size:13px;color:var(--muted)}
 #nav11 button:focus-visible,#fpTools11 button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:540px){main{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:calc(20px + env(safe-area-inset-bottom))}#nav11{top:env(safe-area-inset-top,0px)}.panel{padding:12px}.fp-zone{margin:8px 0 3px}}
+
+/* Preview 2: original schematic continent map; no game artwork */
+#nav11{grid-template-columns:repeat(4,minmax(0,1fr))}
+#nav11 button{font-size:clamp(11px,3vw,14px)}
+#overview11 .mini{flex-wrap:wrap}
+#overview11 .mini button{min-width:120px;min-height:44px}
+#overview11 .big{font-size:30px}
+#mapControls11{display:flex;gap:6px;align-items:center;margin:8px 0}
+#mapControls11 button{flex:1;min-height:44px;margin:0;font-size:14px}
+#mapControls11 button[aria-pressed=true]{background:var(--gold);color:#18202a}
+#mapScroll11{overflow:auto;max-height:65dvh;border:1px solid var(--line);border-radius:12px;background:#142b36}
+#mapGrid11{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px;min-width:100%;position:relative}
+.map-zone11{padding:5px;min-width:0;background:#34443c;border:1px solid #6b7960;border-radius:8px;align-self:stretch}
+.map-zone11 h3{margin:0 0 3px;color:#eddfae;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
+.map-marker11{min-height:44px;padding:5px 3px;font-size:12px;line-height:1.2;overflow-wrap:anywhere;text-align:left;background:#18262c;color:#f0b0aa;margin:2px 0;display:block}
+.map-marker11.is-known{color:#8ce5b5;border-color:#589d7b}
+.map-marker11[aria-pressed=true]{outline:2px solid #8bc9f5;outline-offset:1px}
+.map-marker11:focus-visible{outline:2px solid white;outline-offset:1px}
+#mapDetail11{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+#mapDetail11 p{margin:3px 0}
+#mapDetail11 .mini{flex-wrap:wrap}
+#mapDetail11 .mini button{min-height:44px;min-width:90px}
+#mapDetail11 .is-known{color:var(--green)}
+#mapDetail11 .is-unknown{color:#f0b0aa}
+#fpPanel11 #knownList[hidden]{display:none}
+#mapArea11 .note{font-size:12px}
 </style></head><body><main><div class="eyebrow">AZEROTH · ALLIANCE · PWA · V1.11 PREVIEW</div><h1>WoW Navigator</h1><p class="muted" id="subtitle">Naplánuj cestu podľa svojich dostupných spojení.</p>
 <p id="pwaStatus" role="status">Offline režim sa zatiaľ neoveril.</p><button id="updateApp" type="button" hidden>Načítať novú verziu</button><details id="installTip"><summary>Pridať na plochu iPhonu</summary><p>Otvor túto webovú adresu v Safari. Zdieľať → Pridať na plochu → Otvoriť ako webovú apku. Spusť ju z ikony ešte počas pripojenia na internet a počkaj na zelený stav offline režimu. Nastavenia sú lokálne; na prenos z Macu použi záložný kód objavených bodov.</p></details><section class="panel" id="nojs"><h2>Na výpočet treba JavaScript</h2><p>Tento náhľad HTML nespúšťa výpočet. Na iPhone otvor zverejnenú webovú adresu v Safari, nie náhľad súboru. Na Macu a Windows môžeš HTML otvoriť aj priamo v prehliadači.</p><p class="note">Bez JavaScriptu sa nezobrazuje žiadna trasa, aby plánovač neponúkol nedostupný let. Lodné linky nižšie sú dostupné aj bez skriptu.</p></section>
 <div class="js-only">
 <div id="profile11"><label for="profileSelect11">Aktívna postava</label><select id="profileSelect11"><option value="original">Pôvodná postava</option><option value="second">Druhá postava</option></select></div>
 <p class="note" id="profileError11" role="status" hidden></p>
-<nav id="nav11" aria-label="Hlavná navigácia"><button type="button" data-view="route" aria-current="page">Cestovanie</button><button type="button" data-view="fp">Gryfóny · <span id="navCount11">0/35</span></button><button type="button" data-view="settings">Nastavenia</button></nav>
+<nav id="nav11" aria-label="Hlavná navigácia"><button type="button" data-view="overview" aria-current="page">Prehľad</button><button type="button" data-view="fp">Mapa · <span id="navCount11">0/35</span></button><button type="button" data-view="route">Cestovanie</button><button type="button" data-view="settings">Nastavenia</button></nav>
+<section class="panel" id="overview11"><h2>Moja postava</h2><p id="overviewCharacter11"></p><div class="big" id="overviewCount11">0/35</div><p class="note" id="overviewContinents11"></p><div class="mini"><button type="button" data-go11="fp">Otvoriť mapu</button><button type="button" id="overviewKnown11">Moje objavené</button><button type="button" data-go11="route">Naplánovať cestu</button><button type="button" id="editCharacter11">Upraviť postavu</button></div><p class="note">Každá postava má samostatné nastavenia a objavené body.</p></section>
 <section class="panel" id="routePanel"><h2>Naplánuj cestu</h2>
 <div class="compact-stack">
 <fieldset><legend>Kam cestuješ?</legend><div class="segments two"><label><input type="radio" name="mode" value="travel" checked><span>Mestá a oblasti</span></label><label><input type="radio" name="mode" value="dungeon"><span>Dungeony</span></label></div></fieldset>
@@ -84,7 +111,8 @@ h1{font-size:clamp(25px,4vw,32px);margin:4px 0 2px}
 <details id="knownBox"><summary>Moje letecké body · <span id="count" class="status">0/35</span></summary><p class="note"><span class="status">✓ zelená fajka = objavený</span> · prázdny krúžok = neobjavený. Hlavný názov je oblasť.</p>
 <div class="fp-filters"><label>Hľadať oblasť alebo gryfona<input id="fpSearch" type="search" placeholder="Napr. Burning, Morgan, Barrens" autocomplete="off" aria-label="Hľadať letecký bod"></label><label>Zobraziť<select id="fpFilter"><option value="all">Všetky body</option><option value="known">Iba objavené</option><option value="unknown">Iba neobjavené</option></select></label></div>
 <div id="fpTools11"><button type="button" id="clearSearch11">Vymazať hľadanie</button><button type="button" id="myPoints11" aria-pressed="false">Iba objavené</button></div>
-<label>Kontinent<select id="continent11"><option value="all">Oba kontinenty</option><option value="ek">Eastern Kingdoms</option><option value="kal">Kalimdor</option></select></label><p id="fpTotals11" role="status"></p><div id="knownList"></div><details class="sub-settings"><summary>Hromadné označenie</summary><div class="mini"><button type="button" id="allKnown">Označiť všetky</button><button type="button" id="noKnown">Zrušiť všetky</button></div></details></details><p id="flightHint" class="note hint"></p>
+<label>Kontinent<select id="continent11"><option value="all">Oba kontinenty</option><option value="ek">Eastern Kingdoms</option><option value="kal">Kalimdor</option></select></label><p id="fpTotals11" role="status"></p><div id="mapControls11"><button type="button" id="mapMode11" aria-pressed="true">Mapa</button><button type="button" id="listMode11" aria-pressed="false">Zoznam</button></div>
+<div id="mapArea11"><p class="note">Schematická mapa oblastí – približná orientácia, nie hranice ani mierka hry. Súradnice v detaile patria do mapy oblasti alebo hlavného mesta.</p><div class="mini"><button type="button" id="mapMinus11" aria-label="Zmenšiť mapu">−</button><button type="button" id="mapReset11">100 %</button><button type="button" id="mapPlus11" aria-label="Zväčšiť mapu">+</button></div><p class="note"><span class="status">✓ Objavený</span> · <span style="color:#f0b0aa">○ Neobjavený</span> · klikni na miesto</p><div id="mapScroll11"><div id="mapGrid11"></div></div><div id="mapDetail11" hidden><h3 id="mapTitle11"></h3><p id="mapCoord11"></p><p id="mapStatus11"></p><div class="mini"><button type="button" id="mapToggle11"></button><button type="button" id="mapFrom11">Odkiaľ</button><button type="button" id="mapTo11">Kam</button></div></div><p class="note">Dáta súradníc: <a href="https://classicwowforever.com/flight-paths/alliance/" target="_blank" rel="noopener noreferrer">Classic WoW Forever (CC BY 4.0)</a>, build 1.60.1.70862. <a href="https://foreverwowmap.com/" target="_blank" rel="noopener noreferrer">Externá geografická mapa (online)</a>.</p></div><div id="knownList" hidden></div><details class="sub-settings"><summary>Hromadné označenie</summary><div class="mini"><button type="button" id="allKnown">Označiť všetky</button><button type="button" id="noKnown">Zrušiť všetky</button></div></details></details><p id="flightHint" class="note hint"></p>
 <details><summary>Pokročilé možnosti dopravy</summary><label class="check"><input type="checkbox" id="exact">Zobraziť aj presné prístavné body</label><label>Čakanie na lode a metro<select id="wait"><option value="avg">Priemerné čakanie</option><option value="none">Spoj práve odchádza</option><option value="max">Takmer celý interval</option></select></label><label class="check"><input id="walk" type="checkbox" checked>Pridať vybrané pozemné spojenia</label><label class="check"><input id="boat" type="checkbox" checked>Povoliť lode, skycutter a metro</label><p class="note">Rýchlosť Ghost Wolf a mounta ovplyvní len pozemné presuny.</p></details>
 <details><summary>Záloha objavených gryfonov</summary><p class="note">Záložný kód slúži na prenos do iného prehliadača.</p><textarea id="profile" rows="3" aria-label="Kód objavených bodov"></textarea><div class="mini"><button id="export" type="button">Vytvoriť kód</button><button id="import" type="button">Načítať kód</button></div><p id="profileStatus" class="note" aria-live="polite"></p></details>
 <p id="saveStatus" class="note"></p></div></details></section></div>
@@ -195,6 +223,10 @@ function renderPaths(rs,from,to,o){if(!rs.length)return '<h2>Trasa nenájdená</
  const rest=rs.filter(p=>p!==selected),delta=(a)=>{const d=a.time-selected.time;return (d<0?' − ': ' + ')+fmt(Math.abs(d))};
  return '<div class="eyebrow">'+(o.routePref==='simple'?'MENEJ PRESTUPOV Z VYPOČÍTANÝCH TRÁS':'NAJRÝCHLEJŠIA ODHADOVANÁ TRASA V SIETI')+'</div><div class="big">≈ '+fmt(selected.time)+'</div><p>'+esc(nodes[from].name)+' → '+esc(nodes[to].name)+'</p><p class="note">Pozemný presun: '+esc(speedLabel(o))+' · '+transferCount(selected)+' prestupov</p><p class="note">Doprava: '+selected.path.filter(e=>e.kind==='Loď').length+'× loď · '+selected.path.filter(e=>e.kind==='Let').length+'× let · '+selected.path.filter(e=>e.kind==='Pešo').length+'× peší úsek.</p>'+steps(selected)+rest.map((a,i)=>'<details class="alt"><summary>Alternatíva '+(i+2)+' · ≈ '+fmt(a.time)+' · '+transferCount(a)+' prestupov · '+delta(a)+'</summary>'+steps(a)+'</details>').join('')+(o.routePref==='simple'?'<p class="note">Porovnávajú sa iba vypočítané alternatívy; celosvetovo najjednoduchšiu cestu nemožno zaručiť.</p>':'');
 }
+// Source: https://classicwowforever.com/flight-paths/alliance/ (CC BY 4.0), build 1.60.1.70862.
+// Values are local map percentages, not continent positions. Layout below is a schematic.
+const flightCoords11={AS:[34.5,48.0],TP:[11.9,77.5],AU:[36.4,45.6],NP:[64.7,10.4],TH:[67.5,51.2],TG:[62.5,24.2],FE:[30.3,43.3],TL:[89.5,45.9],MO:[47.9,67.1],SE:[68.6,44.1],TF:[55.1,82.5],CH:[50.7,34.6],SP:[36.5,7.2],GA:[51.0,29.3],RU:[58.4,93.9],RA:[63.1,37.1],MR:[45.3,6.0],EV:[62.3,36.6],RP:[45.8,46.1],NK:[65.5,24.4],MV:[84.4,68.3],IF:[55.9,47.9],DS:[77.6,44.4],LH:[71.7,49.6],SW:[71.6,72.3],SS:[49.4,52.1],TE:[33.9,50.8],LA:[25.3,59.0],FK:[60.6,81.6],TO:[37.9,30.4],BB:[27.5,77.7],AP:[11.1,46.1],CC:[42.9,85.0],SH:[56.6,52.7],MH:[9.5,59.7]};
+const schematic11={ek:[[['CC'],['LH'],[]],[['SS'],['AP'],[]],[[],['RP'],[]],[['MH'],[],[]],[['IF'],['TE'],[]],[[],['TO'],['FK']],[['SW'],['MV'],[]],[['SH'],['DS'],['LA']],[[],[],['NK']],[['BB'],[],[]]],kal:[[['RU'],['MO'],['EV']],[['AU'],['TG'],['SE','TF']],[[],['AS'],['TP']],[['SP'],[],['RA']],[['NP'],[],['TH']],[['FE'],['TL'],[]],[['CH'],['MR'],['GA']]]};
 const exactIds=new Set(['SWH','RU']);
 const ekZones=new Set(['Arathi Highlands','Blasted Lands','Burning Steppes','Dun Morogh','Duskwood','Eastern Plaguelands','Stormwind','Elwynn Forest','Hillsbrad Foothills','Loch Modan','Redridge Mountains','Riverglades','Searing Gorge','Stranglethorn Vale','The Hinterlands','Western Plaguelands','Westfall','Wetlands','Alterac Mountains','Silverpine Forest']);
 function discovery(from,to,o){
@@ -242,6 +274,7 @@ function boot19(){
  function active(s,j){s.active=j;const bs=[...$(s.id+'Suggestions').querySelectorAll('button')];bs.forEach((b,i)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-selected',i===j?'true':'false')});if(bs[j]){bs[j].scrollIntoView({block:'nearest'});$(s.id).setAttribute('aria-activedescendant',bs[j].id)}}
  function resetFields(){closeAll();const mode=activeMode();for(const s of selects){let n=loc[mode][s.i];if(!permitted(s.i).some(x=>x.id===n)){n=permitted(s.i)[0]?.id;loc[mode][s.i]=n}$(s.id).value=n?display(nodes[n],radio('sort')):''}const dungeon=radio('mode')==='dungeon';$('routeContext').textContent=dungeon?(dungeonReturn?'Cesta od vchodu dungeonu do mesta.':'Cesta k vchodu dungeonu.'):'Doprava podľa odomknutých gryfonov.'}
  for(const s of selects){const input=$(s.id);input.addEventListener('focus',()=>{show(s,'');input.select()});input.addEventListener('input',()=>show(s,input.value));input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!s.opened)show(s,'');if(s.items.length)active(s,(s.active+(e.key==='ArrowDown'?1:-1)+s.items.length)%s.items.length)}else if(e.key==='Enter'){if(s.opened&&s.items.length){e.preventDefault();choose(s,s.items[s.active<0?0:s.active].id)}}else if(e.key==='Escape'){e.preventDefault();close(s);input.value=display(nodes[loc[activeMode()][s.i]],radio('sort'))}});input.addEventListener('blur',()=>setTimeout(()=>{if(s.opened)close(s);input.value=display(nodes[loc[activeMode()][s.i]],radio('sort'))},160))}
+ let selectedMap11=null,mapZoom11=1,mapMode11=true;
  function fpList(){const list=$('knownList');list.replaceChildren();const continent=$('continent11').value;let filtered=fp.filter(n=>{if(continent==='ek'&&!ekZones.has(n.zone)||continent==='kal'&&ekZones.has(n.zone))return false;const q=normal($('fpSearch').value);if(q&&!normal(n.name+' '+n.zone).includes(q))return false;const v=$('fpFilter').value;return v==='all'||(v==='known'?known.has(n.id):!known.has(n.id))});
  for(const [title,group] of [['Eastern Kingdoms',filtered.filter(n=>ekZones.has(n.zone))],['Kalimdor',filtered.filter(n=>!ekZones.has(n.zone))]]){
   if(!group.length)continue;const h=document.createElement('h3');h.textContent=title;list.append(h);
@@ -252,9 +285,22 @@ function boot19(){
   }
  }
  if(!filtered.length){const p=document.createElement('p');p.className='note';p.textContent='Žiadne body podľa filtra.';list.append(p)}
- const ek=fp.filter(n=>ekZones.has(n.zone)),kal=fp.filter(n=>!ekZones.has(n.zone));$('fpTotals11').textContent='Eastern Kingdoms: '+ek.filter(n=>known.has(n.id)).length+'/'+ek.length+' · Kalimdor: '+kal.filter(n=>known.has(n.id)).length+'/'+kal.length+' · Zobrazené: '+filtered.length;$('myPoints11').setAttribute('aria-pressed',String($('fpFilter').value==='known'));
+ const ek=fp.filter(n=>ekZones.has(n.zone)),kal=fp.filter(n=>!ekZones.has(n.zone));$('fpTotals11').textContent='Eastern Kingdoms: '+ek.filter(n=>known.has(n.id)).length+'/'+ek.length+' · Kalimdor: '+kal.filter(n=>known.has(n.id)).length+'/'+kal.length+' · Zobrazené: '+filtered.length;$('myPoints11').setAttribute('aria-pressed',String($('fpFilter').value==='known'));renderMap11(filtered);
  }
-  function refreshChecks(){for(const input of $('knownList').querySelectorAll('input'))input.checked=known.has(input.value);$('count').textContent=known.size+'/'+fp.length;$('countShort').textContent=known.size+'/'+fp.length;$('navCount11').textContent=known.size+'/'+fp.length}
+ function renderMap11(filtered){
+  const grid=$('mapGrid11');grid.replaceChildren();const ids=new Set(filtered.map(n=>n.id));
+  const groups=$('continent11').value==='all'?['ek','kal']:[$('continent11').value];
+  for(const key of groups){const title=document.createElement('h3');title.style.gridColumn='1 / -1';title.textContent=key==='ek'?'Eastern Kingdoms':'Kalimdor';grid.append(title);
+   for(const row of schematic11[key])for(const cell of row){const box=document.createElement('div');const entries=cell.filter(id=>ids.has(id));if(entries.length){box.className='map-zone11';const h=document.createElement('h3');h.textContent=nodes[entries[0]].zone;box.append(h);for(const id of entries){const b=document.createElement('button');b.type='button';b.className='map-marker11'+(known.has(id)?' is-known':'');b.dataset.point=id;b.textContent=(known.has(id)?'✓ ':'○ ')+nodes[id].name;b.setAttribute('aria-pressed',String(selectedMap11===id));b.setAttribute('aria-label',nodes[id].zone+' – '+nodes[id].name+(known.has(id)?', objavený':', neobjavený'));b.addEventListener('click',()=>{selectedMap11=id;updateMapDetail11();for(const x of grid.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x.dataset.point===id));$('mapDetail11').scrollIntoView({block:'nearest'});});box.append(b)}}grid.append(box)}
+  }
+  if(!filtered.length){const p=document.createElement('p');p.className='note';p.style.gridColumn='1 / -1';p.textContent='Žiadne body podľa filtra.';grid.replaceChildren(p)}
+  updateMapDetail11();
+ }
+ function updateMapDetail11(){const id=selectedMap11,n=nodes[id];$('mapDetail11').hidden=!n;if(!n)return;const xy=flightCoords11[id];$('mapTitle11').textContent=n.zone+' → '+n.name;$('mapCoord11').textContent='Súradnice ('+(id==='IF'?'Ironforge':id==='SW'?'Stormwind City':n.zone)+'): '+xy.map(v=>v.toFixed(1)).join(', ');$('mapStatus11').textContent=known.has(id)?'✓ Objavený':'○ Neobjavený';$('mapStatus11').className=known.has(id)?'is-known':'is-unknown';$('mapToggle11').textContent=known.has(id)?'Zrušiť označenie':'Označiť objavený'}
+ function modeMap11(v){mapMode11=v;$('mapArea11').hidden=!v;$('knownList').hidden=v;$('mapMode11').setAttribute('aria-pressed',String(v));$('listMode11').setAttribute('aria-pressed',String(!v));}
+ function zoom11(v){mapZoom11=Math.min(2,Math.max(1,v));$('mapGrid11').style.width=(mapZoom11*100)+'%';$('mapReset11').textContent=Math.round(mapZoom11*100)+' %';$('mapMinus11').disabled=mapZoom11===1;$('mapPlus11').disabled=mapZoom11===2}
+ function refreshOverview11(){const ek=fp.filter(n=>ekZones.has(n.zone)),kal=fp.filter(n=>!ekZones.has(n.zone));$('overviewCount11').textContent=known.size+'/'+fp.length;$('overviewContinents11').textContent='Eastern Kingdoms '+ek.filter(n=>known.has(n.id)).length+'/'+ek.length+' · Kalimdor '+kal.filter(n=>known.has(n.id)).length+'/'+kal.length;$('overviewCharacter11').textContent=$('className').selectedOptions[0].text+' · '+$('race').selectedOptions[0].text+' · Level '+$('level').value}
+  function refreshChecks(){for(const input of $('knownList').querySelectorAll('input'))input.checked=known.has(input.value);$('count').textContent=known.size+'/'+fp.length;$('countShort').textContent=known.size+'/'+fp.length;$('navCount11').textContent=known.size+'/'+fp.length;refreshOverview11()}
  function settings(){return {speed:$('speed').value,race:$('race').value,className:$('className').value,level:+$('level').value,trained:$('trained').checked,racial:$('racial').checked,wait:$('wait').value,flight:$('flight').value,walk:$('walk').checked,boat:$('boat').checked,known:new Set(known),routePref:$('routePref').value}}
  function save(o){try{localStorage.setItem(storageKey,JSON.stringify({locations:loc,mode:activeMode(),dungeonReturn,sort:radio('sort'),exact:$('exact').checked,routePref:o.routePref,speed:o.speed,race:o.race,className:o.className,level:o.level,trained:o.trained,racial:o.racial,wait:o.wait,flight:o.flight,walk:o.walk,boat:o.boat,known:[...known]}));$('saveStatus').textContent='Nastavenia sa ukladajú v tomto prehliadači.'}catch{$('saveStatus').textContent='Nastavenia sa nepodarilo uložiť. Použi záložný kód gryfonov.'}}
  function calculate(){refreshChecks();const mode=activeMode(),[from,to]=loc[mode],o=settings();
@@ -267,7 +313,7 @@ function boot19(){
   if(o.race==='nightelf')$('abilityHint').textContent+=' Quickness: orientačne +2 % pohybu.';
   if(o.race==='skyborne')$('abilityHint').textContent+=' Skysight je krátkodobá schopnosť a na celú trasu sa automaticky nezapočítava.';
   if(['orc','undead','tauren','troll'].includes(o.race))$('abilityHint').textContent+=' Upozornenie: letecká sieť plánovača je stále aliančná.';
-  save(o);
+  refreshOverview11();save(o);
   $('flightHint').textContent=o.flight==='all'?'Pozor: predpokladá sa, že všetky letecké body sú objavené.':o.flight==='none'?'Lety sú vypnuté.':known.size?'Použijú sa iba označené letecké body ('+known.size+'/'+fp.length+').':'Zatiaľ nemáš označený žiadny bod. Ťukni na Gryfoni a označ objavených.';
   const rs=choices(from,to,o);let html=renderPaths(rs,from,to,o);
   if(o.flight==='known'&&from!==to){const missing=rs.length?Array.from(new Set(rs[0].path.flatMap(e=>[e.a,e.b]).filter(id=>nodes[id].fp&&!known.has(id)))):[];
@@ -281,7 +327,7 @@ function boot19(){
  for(const id of ['speed','flight','wait','walk','boat','race','className','level','trained','racial','routePref'])$(id).addEventListener('change',calculate);
  $('fpSearch').addEventListener('input',fpList);$('fpFilter').addEventListener('change',fpList);
  const panel=document.createElement('section');panel.id='fpPanel11';panel.className='panel';panel.hidden=true;const heading=document.createElement('h2');heading.textContent='Moje gryfóny';panel.append(heading);$('settingsPanel11').before(panel);panel.append($('knownBox'));$('knownBox').open=true;
- function view11(view){$('routePanel').hidden=view!=='route';$('routeResult11').hidden=view!=='route';panel.hidden=view!=='fp';$('settingsPanel11').hidden=view!=='settings';$('referencePanel11').hidden=view!=='settings';if(view==='settings')$('settingsBox').open=true;if(view==='fp'){$('knownBox').open=true;fpList()}for(const b of $('nav11').querySelectorAll('button')){if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}window.scrollTo(0,0)}
+ function view11(view){$('overview11').hidden=view!=='overview';$('routePanel').hidden=view!=='route';$('routeResult11').hidden=view!=='route';panel.hidden=view!=='fp';$('settingsPanel11').hidden=view!=='settings';$('referencePanel11').hidden=view!=='settings';if(view==='settings')$('settingsBox').open=true;if(view==='fp'){$('knownBox').open=true;fpList()}for(const b of $('nav11').querySelectorAll('button')){if(b.dataset.view===view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}window.scrollTo(0,0)}
  for(const b of $('nav11').querySelectorAll('button'))b.addEventListener('click',()=>view11(b.dataset.view));
  $('fpShortcut').addEventListener('click',()=>view11('fp'));
  $('clearSearch11').addEventListener('click',()=>{$('fpSearch').value='';fpList()});
@@ -289,7 +335,15 @@ function boot19(){
  $('continent11').addEventListener('change',fpList);
  $('profileSelect11').value=activeProfile;
  $('profileSelect11').addEventListener('change',()=>{try{localStorage.setItem('wowNavigatorActiveProfile11',$('profileSelect11').value);location.reload()}catch{$('profileSelect11').value=activeProfile;$('profileError11').hidden=false;$('profileError11').textContent='Prepnutie postavy sa nepodarilo uložiť.'}});
- view11('route');
+ for(const b of document.querySelectorAll('[data-go11]'))b.addEventListener('click',()=>view11(b.dataset.go11));
+ $('overviewKnown11').addEventListener('click',()=>{$('fpSearch').value='';$('continent11').value='all';$('fpFilter').value='known';modeMap11(false);view11('fp')});
+ $('editCharacter11').addEventListener('click',()=>{view11('route');$('characterBox').open=true;$('characterBox').scrollIntoView({block:'nearest'})});
+ $('mapMode11').addEventListener('click',()=>modeMap11(true));$('listMode11').addEventListener('click',()=>modeMap11(false));
+ $('mapPlus11').addEventListener('click',()=>zoom11(mapZoom11+.25));$('mapMinus11').addEventListener('click',()=>zoom11(mapZoom11-.25));$('mapReset11').addEventListener('click',()=>zoom11(1));zoom11(1);
+ $('mapToggle11').addEventListener('click',()=>{const id=selectedMap11;if(!fpSet.has(id))return;if(known.has(id))known.delete(id);else known.add(id);$('flight').value='known';calculate();fpList()});
+ function mapRoute11(i){const id=selectedMap11;if(!fpSet.has(id))return;setRadio('mode','travel');if(exactIds.has(id))$('exact').checked=true;loc.travel[i]=id;resetFields();calculate();view11('route')}
+ $('mapFrom11').addEventListener('click',()=>mapRoute11(0));$('mapTo11').addEventListener('click',()=>mapRoute11(1));
+ modeMap11(true);view11('overview');
  $('allKnown').onclick=()=>{fp.forEach(n=>known.add(n.id));$('flight').value='known';calculate();fpList()};$('noKnown').onclick=()=>{if(!confirm('Naozaj zrušiť označenie všetkých objavených gryfonov?'))return;known.clear();$('flight').value='known';calculate();fpList()};
  $('export').onclick=()=>{$('profile').value='WOWFP1:'+Array.from(known).sort().join(',');$('profile').focus();$('profile').select();$('profileStatus').textContent='Kód pripravený. Skopíruj označený text.'};
  $('import').onclick=()=>{const v=$('profile').value.trim();const ids=v.startsWith('WOWFP1:')?(v.slice(7)?v.slice(7).split(','):[]):null;if(!ids||ids.some(id=>!fpSet.has(id))||new Set(ids).size!==ids.length){$('profileStatus').textContent='Neplatný kód. Pôvodný zoznam zostal nezmenený.';return}known.clear();ids.forEach(id=>known.add(id));$('flight').value='known';$('profileStatus').textContent='Objavené body načítané.';calculate();fpList()};

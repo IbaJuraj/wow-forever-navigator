@@ -19,3 +19,9 @@ Deferred indefinitely: quest helper, gear calculator, achievement tracker, aucti
 - Original character retains wowForeverRoutesV17 and legacy fallback; second character uses separate key wowForeverRoutesV17:second. No data copied to second profile by default. Existing WOWFP1 export/import remains scoped to current profile.
 - Existing flight network and travel calculations unchanged. No map coordinates invented. Geographic map and full overview pending verified continent geometry, marker positions and usable artwork rights; local zone coordinates are not continent coordinates.
 - Need browser tests, including iPhone PWA upgrade and both profiles, backup/restore, offline and regression on route calculation before merging. Existing 1.10 production remains unchanged.
+
+## 1.11 preview 2
+
+- Overview with active character and per-continent discovery totals.
+- Original schematic continent view, not geographic boundaries or game artwork. All 35 existing points have selectable markers and cited local map coordinates (Classic WoW Forever, CC BY 4.0, build 1.60.1.70862). City coordinates use city maps. Map and list share filters and discovery state. Marker detail supports toggle, route origin and destination. Zoom buttons and scroll area; pinch/full geographic map not implemented.
+- Static checks: both inline JS scripts parse; all 35 IDs represented exactly once; all 35 coordinate pairs present; existing nodes/edges identical to main. Browser, offline cache, storage migration and touch interaction still NOT_RUN. Geographic layer remains pending. Do not merge.
