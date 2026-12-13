@@ -41,3 +41,5 @@ Browser regression suite prepared for mobile Chromium (not physical iPhone). It 
 ## 1.11 RC1
 
 Preview 4 mobile Chromium regression completed successfully in GitHub Actions run 49148450685 after pinning Ubuntu 24.04. RC1 simplifies navigation, adds discovery progress, improves narrow display layout, removes invented coastline while keeping coordinate highlights and optional session-only local image. Coordinates and route graph unchanged. Adds five viewport regression checks and a static preview artifact; no public deployment. Exact geographic art/boundaries and five indicative coordinates remain unresolved; physical iPhone and RC1 CI pending. No merge.
+
+RC1 acceptance preview isolation: dedicated test-only localStorage keys (original, secondary, legacy, active), cache namespace and manifest name. Host only on a separate HTTPS origin; a subfolder under the production service-worker scope is not safe for initial navigation. GitHub artifact is a static package, not an online preview. No production deployment or real data access.
