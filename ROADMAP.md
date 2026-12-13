@@ -1,0 +1,21 @@
+# WoW Forever Navigator – roadmap
+
+Approved 2026-12-13. Mobile-first, Slovak UI, English game names, Alliance travel model, offline PWA. Preserve existing player data.
+
+| Version | Scope |
+| --- | --- |
+| 1.11 | Mobile navigation, overview, interactive maps, flight-point filters, character profiles |
+| 1.12 | Talent calculator, saved builds and leveling plans |
+| 1.13 | Travel planner improvements, boats and tram |
+| 1.14 | Dungeon entrances, levels and visit planning |
+| 1.15 | Professions, trainers, farming and materials calculator |
+| 1.16 | Abilities, rotations and XP calculator |
+
+Deferred indefinitely: quest helper, gear calculator, achievement tracker, auction house. Do not expose empty modules in the UI.
+
+## 1.11 preview 1
+
+- Separate travel, flight-point and settings screens; direct discovered-point filter, clear search and continent counts.
+- Original character retains wowForeverRoutesV17 and legacy fallback; second character uses separate key wowForeverRoutesV17:second. No data copied to second profile by default. Existing WOWFP1 export/import remains scoped to current profile.
+- Existing flight network and travel calculations unchanged. No map coordinates invented. Geographic map and full overview pending verified continent geometry, marker positions and usable artwork rights; local zone coordinates are not continent coordinates.
+- Need browser tests, including iPhone PWA upgrade and both profiles, backup/restore, offline and regression on route calculation before merging. Existing 1.10 production remains unchanged.
