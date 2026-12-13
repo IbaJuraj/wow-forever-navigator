@@ -25,3 +25,9 @@ Deferred indefinitely: quest helper, gear calculator, achievement tracker, aucti
 - Overview with active character and per-continent discovery totals.
 - Original schematic continent view, not geographic boundaries or game artwork. All 35 existing points have selectable markers and cited local map coordinates (Classic WoW Forever, CC BY 4.0, build 1.60.1.70862). City coordinates use city maps. Map and list share filters and discovery state. Marker detail supports toggle, route origin and destination. Zoom buttons and scroll area; pinch/full geographic map not implemented.
 - Static checks: both inline JS scripts parse; all 35 IDs represented exactly once; all 35 coordinate pairs present; existing nodes/edges identical to main. Browser, offline cache, storage migration and touch interaction still NOT_RUN. Geographic layer remains pending. Do not merge.
+
+## 1.11 preview 3
+
+- Replaced schematic rows with an original continent-coordinate point plot, without copyrighted game art or invented zone boundaries. 35/35 points have local and continent coordinates; 5 same-name records with different faction in source are explicitly marked indicative (LH, TO, EV, GA, MO). Continent source: https://azerothtools.com/forever/maps/eastern-kingdoms and https://azerothtools.com/forever/maps/kalimdor; eligibility and zone coordinates from Classic WoW Forever. Crop is visual only, not a game distance scale.
+- Optional zone labels, fullscreen, pinch zoom implementation, map/list shared state. Corrupt stored profile cannot be silently overwritten. No new storage keys for markers.
+- Checks: 2 inline scripts and SW parse, 35 marker projections inside extent, 3675 route queries across all three flight modes with flight restriction and endpoint checks; 272 directed edges and all nodes unchanged. Browser/iPhone touch, PWA upgrade and storage migration remain NOT_RUN; geographic terrain and exact zone borders pending rights/verified geometry. Do not merge.
