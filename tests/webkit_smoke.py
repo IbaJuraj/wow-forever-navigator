@@ -17,6 +17,12 @@ with sync_playwright() as pw:
     page.locator("#characterSave12").click()
     expect(page.locator("#overviewCharacter11")).to_contain_text("WebKit")
     expect(page.locator("#overviewCount11")).to_have_text("2/35")
+    expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený")
+    header=lambda:page.evaluate("()=>[...document.querySelectorAll('main > .eyebrow,main > h1,#pwaStatus,#profile11,#nav11')].map(e=>[e.getBoundingClientRect().top+scrollY,e.getBoundingClientRect().height,getComputedStyle(e).fontSize])")
+    original_header=header()
+    for view in ["fp","route","settings","overview"]:
+        page.locator('[data-view="'+view+'"]').click()
+        assert header()==original_header,(view,header(),original_header)
     page.locator('[data-view="route"]').click()
     assert page.locator("#speed option[value=mount60]").evaluate("e=>e.disabled")
     page.locator('[data-view="fp"]').click()
