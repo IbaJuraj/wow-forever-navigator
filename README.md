@@ -1,15 +1,3 @@
-# WoW Forever Navigator 1.10
+# WoW Forever Navigator 1.11.1 (candidate)
 
-Samostatná PWA pre Alianciu, určená pre mobilný Safari a desktop.
-
-Úpravy oproti 1.9:
-- Gryfony zoradené primárne podľa oblasti a sekundárne podľa Flight Mastera.
-- Hľadanie a filtrovanie objavených / neobjavených leteckých bodov.
-- Nastavenie rasy, povolania, úrovne, potvrdenie naučenej schopnosti a voliteľný rasový bonus.
-- Ghost Wolf, Travel Form, Aspect of the Cheetah; mounty; orientačné Quickness a Plainsrunning.
-- Krátkodobé zrýchlenia sa **neaplikujú automaticky** na dlhú trasu.
-- Všetky existujúce gryfony a cestovné nastavenia sa zachovajú v kľúči `wowForeverRoutesV17`.
-
-DÔLEŽITÉ: Dopravná sieť je stále orientačná a aliančná, čas nie je presne meraný.
-
-Dáta zverejnené ako offline PWA nemusia byť aktuálne k dnešnému stavu hry; treba overiť nové linky.
+Offline PWA for Alliance, mobile Safari and desktop. Includes separate character profiles, flight point atlas and trip planner. Original localStorage key `wowForeverRoutesV17` is preserved. The offline atlas is a point diagram, not a licensed terrain map; external geographical maps are linked by continent. Travel times and five continent marker positions remain indicative.
