@@ -26,3 +26,18 @@ jobs:
           for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           python tests/browser_regression.py
           python tests/pwa_upgrade.py
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install playwright==1.51.0
+      - run: python -m playwright install --with-deps webkit
+      - name: WebKit mobile smoke test
+        run: |
+          python -m http.server 8765 > /tmp/navigator-server.log 2>&1 &
+          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          python tests/webkit_smoke.py

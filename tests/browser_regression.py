@@ -77,7 +77,7 @@ with sync_playwright() as pw:
     page.locator("#profileSelect11").select_option("original")
     expect(page.locator("#overviewCount11")).to_have_text("13/35")
     page.locator('[data-view="settings"]').click()
-    page.locator("#export").evaluate("e=>e.closest('details').open=true")
+    page.locator("#backupPanel12 summary").click()
     page.locator("#export").click()
     value=page.locator("#profile").input_value()
     assert set(value.removeprefix("WOWFP1:").split(","))==set(KNOWN+["NK"])

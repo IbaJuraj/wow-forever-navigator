@@ -82,3 +82,5 @@ Centralized 90-cell race/class matrix, two Skyborne variants, bidirectional disa
 Additional candidate hardening: independent 90-cell truth-table and 2,080 gate combinations (five profile types × 13 levels × eight learned-state permutations × four movement modes), explicit dungeon outbound/return buttons, retained invalid level for correction, updated UI tests to use actual visible map chips. CI and WebKit/physical iPhone still pending.
 
 CI first candidate failure: Playwright assertion treats disabled HTML option as enabled despite actual disabled attribute; test corrected to read DOM property. Added actual 1.11.1 → candidate service-worker migration test with synthetic 12/35 and invalid Human Shaman, isolated localhost. Pending CI.
+
+Settings completion candidate: separate transport, backup, app and technical sections; concise subpage header, backup copy generated from active profile; Linux WebKit smoke job added. Production unchanged. Exact geographical map remains unresolved.
