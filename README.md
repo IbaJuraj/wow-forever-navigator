@@ -1,3 +1,3 @@
-# WoW Forever Navigator 1.11.1 (candidate)
+# WoW Forever Navigator 1.11.2 (candidate)
 
-Offline PWA for Alliance, mobile Safari and desktop. Includes separate character profiles, flight point atlas and trip planner. Original localStorage key `wowForeverRoutesV17` is preserved. The offline atlas is a point diagram, not a licensed terrain map; external geographical maps are linked by continent. Travel times and five continent marker positions remain indicative.
+Alliance PWA for travel and flight points. The character editor validates the full WoW Forever race/class matrix including both Skyborne variants; Horde profiles are recognized but Horde travel is unsupported. Mounts require learned riding/mount confirmation and appropriate level. Existing profile keys and flight point data remain compatible. Offline atlas is not a licensed terrain map. WOWFP1 backs up flight points only.
