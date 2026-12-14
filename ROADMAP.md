@@ -47,3 +47,12 @@ RC1 acceptance preview isolation: dedicated test-only localStorage keys (origina
 ## 1.11.1 Map & UX Update (candidate)
 
 Physical iPhone screenshots show 12/35 preserved and marker detail working. Changes: fit one continent at 100%, no nested scrolling at fit, 20px visible marks with retained 44px touch targets, automatic collision-aware labels enabled by default (omissions indicated), no decorative ovals, compact non-overlay detail, compact fullscreen, sources and optional image below map, direct online geographic links per continent. No new game artwork: redistribution rights and matching geometry not confirmed. Preserve all 35 points, 272 edges, coordinate model and storage keys. Added targeted regression checks; pending CI and iPhone acceptance.
+
+## 1.11.1 – physical iPhone owner review / pending defects (2026-12-14)
+
+- BUG-01 HIGH: owner demonstrated invalid Human + Shaman selection in profile and travel UI. Verify the actual WoW Forever race/class matrix before implementation; do not assume Vanilla rules.
+- BUG-02 HIGH: add dependent race/class filtering and validation in both selection directions.
+- BUG-03 HIGH: validate existing/imported profile combinations, show a corrective choice without silently changing race/class or losing discovered flight points, and preserve independent profile storage.
+- UX-01 MEDIUM (proposed): separate character editing from travel planning; retain relevant movement choices in travel.
+- UX-02 MEDIUM (proposed): compact character settings for iPhone.
+- Regression: valid and invalid combinations, both profiles, legacy data, offline persistence, 12/35 discovered points preserved; actual game matrix must be sourced before adding Talent Calculator. No code change or publication in this review.
