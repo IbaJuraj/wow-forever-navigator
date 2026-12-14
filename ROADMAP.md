@@ -88,3 +88,33 @@ Settings completion candidate: separate transport, backup, app and technical sec
 Chromium browser regression PASS on 15d9e43 including five viewport sizes, rules unit PASS (90 + 2080), upgrade test stopped on ambiguous .eyebrow locator before migration. Fixed selector to main > .eyebrow. Latest candidate pending Chromium, real upgrade and WebKit.
 
 Final e7c3472: rules, Chromium five viewport regression and Linux WebKit PASS; upgrade FAIL because old UI did not offer new worker. Root cause not yet proven. Candidate now observes already-installing workers and rechecks on visibility/focus. Upgrade fixture uses isolated no-store HTTP origin (no timestamp-based 304), waits for old registration readiness, checks waiting worker separately from UI and logs state on failure. No bypass of activation or data preservation assertions. Release HOLD until final CI.
+
+
+## 1.11.2 — released baseline (2026-12-14)
+
+Final candidate 855b3a4: run 49311088051 PASS, independent 90 race/class combinations (56 valid, 34 invalid), 2080 movement gates, Chromium five viewport sizes, Linux WebKit, actual isolated 1.11.1→1.11.2 PWA upgrade, synthetic 12/35 preserved and offline reload. Main promoted; Pages deployment 49321206703 PASS. Owner's screenshots IMG_2200–2209 show 1.11.2 and 12/35 on physical iPhone, settings and transport reference rendered; not a full functional acceptance of every control. Short URL /wow/ remains a separate portal deployment issue (portal deploy skipped); do not change global portal publication gates from this project.
+
+## 1.11.3 — Map & Mobile UX (owner approved 2026-12-14)
+
+Evidence: owner feedback on map title distance, missing continent/zone outlines, unwanted external geographic map link; Wow 1.zip contains 13 screenshots, IMG_2197–2199 belong to Lex Drive and are excluded; IMG_2200–2209 show Navigator settings, backup, transport and technical references. The archive does not contain a fresh map screenshot; map findings are owner-reported and consistent with prior review. Approval covers one consolidated UX block.
+
+### High priority
+
+- UX13-01: move “Moje gryfóny” directly above the visible atlas/list with discovery count; reduce excessive spacing and arrange compact search, filters, continent selection and view controls as one coherent unit. At 100% fit keep the whole selected continent visible in the map viewport, retain labels, marker detail, 44px touch targets and zoom/fullscreen.
+- UX13-02: add a genuine recognizable continent coastline and/or zone outlines for Eastern Kingdoms and Kalimdor, preferably lightweight local vector geometry for offline use. Before bundling, document source, compatible redistribution license, version, projection/alignment and attribution. Verify anchor positions and marker placement for both continents, retain existing 35 points and five indicative position labels; no invented coastline, zone geometry, false precision or unlicensed textures. If reliable geometry cannot be obtained, report the blocker explicitly and leave the current point atlas honest rather than presenting an invented map.
+- UX13-03: remove the prominent external geographic map link from normal map UI; retain required attribution/source references in technical information only. No external map dependency or embedded tracking. Optional user-owned map image remains advanced, session-only.
+- UX13-04: compact mobile header on subpages; avoid duplicating profile/version/offline info, keep profile switch and update button reachable, sticky navigation must not obscure focused content. Preserve full overview and accessible text/touch controls.
+- UX13-05: concise “O aplikácii” summary (version, Alliance, scope, estimated times, offline storage); technical method, data dates, sources, licenses and limitations remain accessible in separate collapsed details. Remove obsolete wording implying Horde movement is supported in Alliance routing. Retain all essential disclaimers.
+
+### Medium priority
+
+- UX13-06: use “Minimálne čakanie”, “Priemerné čakanie”, “Maximálne čakanie” while retaining existing none/avg/max semantics (0, half, full interval); explain that no live schedule is used.
+- UX13-07: harmonize Settings rows, concise labels, short helper texts without unnecessary duplication, clear navigation vs expandable sections. Retain all existing controls and persist existing values.
+- UX13-08: backup visual hierarchy, distinct export and restore workflows, clearly display active profile and WOWFP1 flight-points-only scope. Make create/copy and paste/import roles clear; maintain explicit import confirmation, cancellation, invalid-code rejection and clipboard fallback. Do not silently import or change backup format.
+- UX13-09: replace narrow mobile boat/metro table with readable grouped rows/cards, prevent Skycutter word splitting, preserve all nine published-in-app lines and directional loop semantics; no unverified timetable or route changes.
+
+### Acceptance and release gates
+
+- One consolidated branch/PR, no direct production update until CI is green. Preserve both profile keys, 35 flight nodes, 272 directed edges, coordinates and all existing discovery, character and routing preferences. No unrelated portal or Lex Drive changes.
+- Repeat established matrix (90), movement (2080), five viewport Chromium, WebKit and genuine 1.11.2→1.11.3 PWA upgrade with synthetic profiles and 12/35 discovery, offline reload, backup safety. Add map alignment, fit/labels/zoom, title adjacency, removal of visible external-map link, accessibility, compact layout, transport row and technical disclosure checks. Physical iPhone visual acceptance remains required.
+- Current phase: approved implementation scope documented; code not yet modified. 1.12 Talent Calculator remains next planned feature after 1.11.3 acceptance. Geometry rights/alignment and short-URL portal publishing remain explicit open items.
