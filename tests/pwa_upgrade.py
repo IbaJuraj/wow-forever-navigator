@@ -2,6 +2,7 @@
 import subprocess
 import sys
 import shutil
+import socket
 import threading
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -15,6 +16,16 @@ KEY="wowForeverRoutesV17"
 KNOWN=["SW","IF","LA","DS","SH","BB","MH","TE","RP","SS","CC","FK"]
 # Avoid HTTP 304 caused by replacing files within the same timestamp second.
 class FreshHandler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if getattr(self.server,"unreachable",False):
+            self.close_connection=True
+            try:
+                self.connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            self.connection.close()
+            return
+        super().do_GET()
     def send_head(self):
         for key in ("If-Modified-Since","If-None-Match"):
             if key in self.headers:
@@ -70,15 +81,33 @@ try:
             page.locator('[data-view="settings"]').click()
             page.locator("#checkUpdate15").click()
             expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.11.5",timeout=25000)
-            context.set_offline(True)
-            page.reload()
-            expect(page.locator("main > .eyebrow")).to_contain_text("V1.11.5")
-            expect(page.locator("#overviewCount11")).to_have_text("12/35")
-            expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
-            page.locator('[data-view="settings"]').click()
-            page.locator("#checkUpdate15").click()
-            expect(page.locator("#updateStatus15")).to_contain_text("Bez internetu",timeout=25000)
-            context.close()
+            # Chromium emulation was proven. WebKit 18.4 returned an internal
+            # navigation error with set_offline(True); test actual origin loss
+            # independently instead, without weakening offline HTML assertions.
+            if engine=="chromium":
+                context.set_offline(True)
+            else:
+                server.unreachable=True
+            try:
+                assert page.evaluate("""async()=>{try{await fetch('./version.json?offline-proof='+Date.now(),{cache:'no-store'});return false}catch{return true}}"""), "Origin unexpectedly reachable"
+                page.reload()
+                expect(page.locator("main > .eyebrow")).to_contain_text("V1.11.5")
+                expect(page.locator("#overviewCount11")).to_have_text("12/35")
+                expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
+                assert set(page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).known",KEY))==set(KNOWN)
+                assert page.evaluate("(k)=>JSON.parse(localStorage.getItem(k+':second')).known",KEY)==["IF"]
+                page.locator('[data-view="settings"]').click()
+                page.locator("#checkUpdate15").click()
+                if engine=="chromium":
+                    expect(page.locator("#updateStatus15")).to_contain_text("Bez internetu",timeout=25000)
+                else:
+                    # Origin is unreachable while the browser can still report
+                    # navigator.onLine=true. A failed verification is truthful.
+                    expect(page.locator("#updateStatus15")).to_have_text(__import__("re").compile("Bez internetu|Aktualizáciu sa nepodarilo overiť"),timeout=35000)
+                print("PASS "+engine+" verified unavailable origin and offline reload",flush=True)
+            finally:
+                server.unreachable=False
+                context.close()
             print("PASS "+engine+" recovery from "+prior+" without clicking update; both profiles preserved; manual check and offline reload")
         browser.close()
 finally:
