@@ -45,6 +45,7 @@ with sync_playwright() as pw:
     page.locator("#mapReset11").click()
     page.locator('[data-point="NK"]').click(force=True)
     expect(page.locator("#mapTitle11")).to_contain_text("Nethergarde")
+    expect(page.locator('[data-point="NK"] .geoLabel11')).to_be_visible()
     assert page.locator("#mapDetail11").evaluate("e=>getComputedStyle(e).position")== "static"
     assert page.locator("#mapDetail11").bounding_box()["y"] >= page.locator("#mapScroll11").bounding_box()["y"]+page.locator("#mapScroll11").bounding_box()["height"]-1
     page.locator("#mapToggle11").click()
@@ -100,7 +101,7 @@ with sync_playwright() as pw:
         expect(p.locator("#mapLabels11")).to_be_checked()
         expect(p.locator("#mapExternal11")).to_have_attribute("href","https://azerothtools.com/forever/maps/kalimdor")
         assert p.locator("#mapScroll11").evaluate("e=>e.scrollHeight<=e.clientHeight+1"), (width,"fit")
-        assert p.locator(".geoLabel11.placed11").count()>0, (width,"labels")
+        expect(p.locator(".geoLabel11.placed11").first).to_be_visible()
         p.locator("#mapFull11").click()
         p.locator("#listMode11").click()
         expect(p.locator("#knownList")).to_be_visible()
