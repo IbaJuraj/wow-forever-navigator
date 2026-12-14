@@ -534,8 +534,10 @@ const showReady=async()=>{try{const cached=await caches.match(new URL('./index.h
 navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reload){location.reload();return;}showReady();});
 navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
 const offer=()=>{if(reg.waiting&&navigator.serviceWorker.controller){btn.hidden=false;btn.onclick=()=>{reload=true;reg.waiting?.postMessage({type:'ACTIVATE'});};}};
-offer();reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed')offer();});});
-navigator.serviceWorker.ready.then(showReady);reg.update().catch(()=>{});
+const watched=new WeakSet();const watch=()=>{const worker=reg.installing;if(worker&&!watched.has(worker)){watched.add(worker);worker.addEventListener('statechange',offer);}offer();};
+reg.addEventListener('updatefound',watch);watch();
+const check=()=>{watch();if(document.visibilityState==='visible')reg.update().then(watch).catch(()=>{});};
+window.addEventListener('focus',check);document.addEventListener('visibilitychange',check);navigator.serviceWorker.ready.then(()=>{showReady();watch();});check();
 }).catch(()=>{status.textContent='Offline uloženie zlyhalo. Plánovač môže fungovať online; skús znovu načítať stránku.';});
 })();
 </script></body></html>

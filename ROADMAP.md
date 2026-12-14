@@ -86,3 +86,5 @@ CI first candidate failure: Playwright assertion treats disabled HTML option as 
 Settings completion candidate: separate transport, backup, app and technical sections; concise subpage header, backup copy generated from active profile; Linux WebKit smoke job added. Production unchanged. Exact geographical map remains unresolved.
 
 Chromium browser regression PASS on 15d9e43 including five viewport sizes, rules unit PASS (90 + 2080), upgrade test stopped on ambiguous .eyebrow locator before migration. Fixed selector to main > .eyebrow. Latest candidate pending Chromium, real upgrade and WebKit.
+
+Final e7c3472: rules, Chromium five viewport regression and Linux WebKit PASS; upgrade FAIL because old UI did not offer new worker. Root cause not yet proven. Candidate now observes already-installing workers and rechecks on visibility/focus. Upgrade fixture uses isolated no-store HTTP origin (no timestamp-based 304), waits for old registration readiness, checks waiting worker separately from UI and logs state on failure. No bypass of activation or data preservation assertions. Release HOLD until final CI.
