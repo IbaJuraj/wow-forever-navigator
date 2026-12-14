@@ -63,7 +63,7 @@ with sync_playwright() as pw:
     page.locator("#import").click()
     expect(page.locator("#profileStatus")).to_contain_text("Neplatný")
     page.wait_for_function("navigator.serviceWorker.controller !== null")
-    page.wait_for_function("caches.keys().then(keys=>keys.some(k=>k.endsWith('1.11.0-rc1')))")
+    page.wait_for_function("caches.keys().then(keys=>keys.some(k=>k.endsWith('1.11.0-rc1-label1')))")
     context.set_offline(True)
     page.reload()
     expect(page.locator("#overviewCount11")).to_have_text("13/35")
