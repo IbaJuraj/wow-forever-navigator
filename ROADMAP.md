@@ -84,3 +84,5 @@ Additional candidate hardening: independent 90-cell truth-table and 2,080 gate c
 CI first candidate failure: Playwright assertion treats disabled HTML option as enabled despite actual disabled attribute; test corrected to read DOM property. Added actual 1.11.1 → candidate service-worker migration test with synthetic 12/35 and invalid Human Shaman, isolated localhost. Pending CI.
 
 Settings completion candidate: separate transport, backup, app and technical sections; concise subpage header, backup copy generated from active profile; Linux WebKit smoke job added. Production unchanged. Exact geographical map remains unresolved.
+
+Chromium browser regression PASS on 15d9e43 including five viewport sizes, rules unit PASS (90 + 2080), upgrade test stopped on ambiguous .eyebrow locator before migration. Fixed selector to main > .eyebrow. Latest candidate pending Chromium, real upgrade and WebKit.
