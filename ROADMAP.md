@@ -132,3 +132,5 @@ IMG_2216–2217 show 1.11.3 after successful 1.11.4 deployment; exact iPhone cau
 
 ### 1.11.5 R2 recovery hardening
 First CI 49355536139: core rules and Chromium UI pass, migration and WebKit offline readiness fail. Log confirms downloads, not controller identity. R2 restores previously successful cache.addAll installation pattern and verifies root/index shell markers and all six resources before activation; claims clients before scoped cache cleanup. Worker provides version/complete/scope handshake. UI verifies matching active controller before green offline status, retries bounded readiness, distinguishes server availability from activatable version. No forced reload or profile mutation. Exact original device cause remains unknown; CI must prove actual migrations in both engines.
+
+R2 migration test now demands direct controller identity and complete-cache response before a single reload, verifies resulting actual HTML, both profile contents, actual offline reload and manual offline response. Same genuine old-release fixture runs in Chromium and Linux WebKit. Diagnostic output on failure. Do not waive old-version migration or WebKit readiness.

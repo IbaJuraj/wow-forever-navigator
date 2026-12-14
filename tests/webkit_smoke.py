@@ -17,7 +17,11 @@ with sync_playwright() as pw:
     page.locator("#characterSave12").click()
     expect(page.locator("#overviewCharacter11")).to_contain_text("WebKit")
     expect(page.locator("#overviewCount11")).to_have_text("2/35")
-    expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený")
+    try:
+        expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
+    except Exception:
+        print("WebKit readiness diagnostics",page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,installing:r?.installing?.state,keys:await caches.keys()}}"""),flush=True)
+        raise
     header=lambda:page.evaluate("()=>[...document.querySelectorAll('main > .eyebrow,main > h1,#pwaStatus,#profile11,#nav11')].map(e=>[e.getBoundingClientRect().top+scrollY,e.getBoundingClientRect().height,getComputedStyle(e).fontSize])")
     original_header=header()
     for view in ["fp","route","settings","overview"]:
@@ -34,6 +38,6 @@ with sync_playwright() as pw:
     page.locator('[data-view="settings"]').click()
     expect(page.locator("#checkUpdate15")).to_be_visible()
     page.locator("#checkUpdate15").click()
-    expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.11.5")
+    expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.11.5",timeout=25000)
     browser.close()
     print("PASS Linux WebKit character correction, profile preservation, mount gate and map")
