@@ -4,6 +4,7 @@ with sync_playwright() as pw:
     browser=pw.webkit.launch()
     context=browser.new_context(viewport={"width":430,"height":932},has_touch=True,is_mobile=True)
     page=context.new_page()
+    page.on("console",lambda msg:print(msg.text,flush=True) if msg.text.startswith("Navigator update check:") else None)
     page.goto("http://127.0.0.1:8765/")
     expect(page.locator("body")).to_have_class("js-ready")
     page.evaluate("()=>localStorage.setItem('wowForeverRoutesV17',JSON.stringify({race:'human',className:'shaman',level:35,trained:true,known:['SW','IF']}))")
@@ -27,6 +28,14 @@ with sync_playwright() as pw:
     for view in ["fp","route","settings","overview"]:
         page.locator('[data-view="'+view+'"]').click()
         assert header()==original_header,(view,header(),original_header)
+    expect(page.locator("#levelGuideHint121")).to_contain_text("Level 35")
+    assert set(page.locator("#levelZonesRows121 [data-guide-point]").evaluate_all("(es)=>es.map(e=>e.dataset.guidePoint)"))=={"RP","BB","NP"}
+    assert set(page.locator("#levelDungeonRows121 [data-guide-point]").evaluate_all("(es)=>es.map(e=>e.dataset.guidePoint)"))=={"RF","GN"}
+    page.locator("#levelMap121").click()
+    expect(page.locator(".map-marker11")).to_have_count(3)
+    page.locator("#levelFilter121").select_option("all")
+    page.locator('[data-filter12="all"]').click()
+    page.locator("#continent11").select_option("ek")
     page.locator('[data-view="route"]').click()
     assert page.locator("#speed option[value=mount60]").evaluate("e=>e.disabled")
     page.locator('[data-view="fp"]').click()
@@ -38,6 +47,10 @@ with sync_playwright() as pw:
     page.locator('[data-view="settings"]').click()
     expect(page.locator("#checkUpdate15")).to_be_visible()
     page.locator("#checkUpdate15").click()
-    expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.11.5",timeout=25000)
+    try:
+        expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.11.5",timeout=25000)
+    except Exception:
+        print("WebKit manual update diagnostics",page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {online:navigator.onLine,controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,installing:r?.installing?.state,waiting:r?.waiting?.state,keys:await caches.keys()}}"""),flush=True)
+        raise
     browser.close()
     print("PASS Linux WebKit character correction, profile preservation, mount gate and map")
