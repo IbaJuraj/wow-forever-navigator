@@ -83,11 +83,17 @@ try:
             page.goto(origin+"/"+LAB.name+"/")
             expect(page.locator("main > .eyebrow")).to_contain_text("V"+prior)
             page.evaluate("([key,data])=>{localStorage.setItem(key,JSON.stringify(data));localStorage.setItem(key+':second',JSON.stringify({known:['IF'],race:'dwarf',className:'priest',level:22}));localStorage.setItem('wowNavigatorActiveProfile11','original')}",[KEY,{"known":KNOWN,"race":"human","className":"shaman","level":35,"speed":"ability","trained":True}])
-            page.reload()
-            expect(page.locator("#overviewCount11")).to_have_text("12/35")
-            page.wait_for_function("navigator.serviceWorker.controller !== null")
+            # Initial install can race a reload during old worker activation.
+            # Establish the old installed baseline first; do not activate or
+            # otherwise modify the historical worker manually.
+            print(f"PHASE {engine} {prior}: wait for old worker activation",flush=True)
+            page.wait_for_function("async()=>{const r=await navigator.serviceWorker.getRegistration();return r?.active?.state==='activated'&&!r.installing&&!r.waiting}",timeout=30000)
             page.wait_for_function("(v)=>caches.keys().then(keys=>keys.some(k=>k.endsWith(v)))",arg=prior,timeout=20000)
-            page.wait_for_function("async()=>{const r=await navigator.serviceWorker.getRegistration();return r&&r.active&&!r.installing&&!r.waiting}")
+            page.reload()
+            expect(page.locator("main > .eyebrow")).to_contain_text("V"+prior)
+            expect(page.locator("#overviewCount11")).to_have_text("12/35")
+            page.wait_for_function("async()=>{const r=await navigator.serviceWorker.getRegistration();return !!r?.active&&navigator.serviceWorker.controller===r.active&&r.active.state==='activated'&&!r.installing&&!r.waiting}",timeout=30000)
+            print(f"PASS {engine} {prior}: old controlled shell and synthetic profile established",flush=True)
             # Never click the old update button: reproduce the user path.
             for f in FILES+["version.json"]:
                 shutil.copyfile(ROOT/f,LAB/f)
