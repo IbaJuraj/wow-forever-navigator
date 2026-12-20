@@ -126,3 +126,52 @@ Eight UX items implemented: adjacent title/count and atlas, compact filters and 
 ## 1.11.4 — unified header (owner approved)
 
 Physical iPhone screenshots IMG_2212–2215 show 1.11.3, Dwarf Shaman, 12/35 preserved and improved map title/Settings layout. Overview had an intentionally larger header than other tabs; owner requested uniform compact height. Candidate removes promotional subtitle, moves full iPhone installation instructions under Settings → Offline režim a inštalácia, uses same compact title/status/profile/nav styling in every view. Update button and offline state retained; no functional JS changes, route and character data unchanged. Added exact geometry equality checks on tab switching in five Chromium viewports and Linux WebKit, installation disclosure tests and actual 1.11.3→1.11.4 migration. Pending CI. Geographic outlines remain HOLD: research found game-table-based schematic maps and map addons but no verified compatible reusable geometry with independently established alignment for the existing point atlas. No invented outlines or unlicensed art. Short URL portal deployment remains separate.
+
+## 1.11.5 PWA update recovery (owner approved)
+IMG_2216–2217 show 1.11.3 after successful 1.11.4 deployment; exact iPhone cause unknown. Permanent manual update check, server version probe, explicit status, registration retry and one-time coherent-shell recovery activation without forced tab reload. Preserve localStorage and scope cache cleanup strictly to Navigator. Future releases set RECOVERY_BRIDGE=false. Application logic unchanged. CI and physical acceptance pending.
+
+### 1.11.5 R2 recovery hardening
+First CI 49355536139: core rules and Chromium UI pass, migration and WebKit offline readiness fail. Log confirms downloads, not controller identity. R2 restores previously successful cache.addAll installation pattern and verifies root/index shell markers and all six resources before activation; claims clients before scoped cache cleanup. Worker provides version/complete/scope handshake. UI verifies matching active controller before green offline status, retries bounded readiness, distinguishes server availability from activatable version. No forced reload or profile mutation. Exact original device cause remains unknown; CI must prove actual migrations in both engines.
+
+R2 migration test now demands direct controller identity and complete-cache response before a single reload, verifies resulting actual HTML, both profile contents, actual offline reload and manual offline response. Same genuine old-release fixture runs in Chromium and Linux WebKit. Diagnostic output on failure. Do not waive old-version migration or WebKit readiness.
+
+### 1.11.5 R3 — origin outage acceptance
+R2 run 49380007883: Chromium PASS both real migrations, 12/35 and secondary profile preserved, manual check and offline reload. WebKit smoke PASS; first old-release migration passed online controller/HTML/profile/current-version checks, then Playwright WebKit reported internal error on Page.reload with context.set_offline(True). R3 retains Chromium emulation and tests WebKit actual origin connection shutdown instead: uncached network probe must reject, reload must render current shell, complete cache indicator and both profiles must remain, manual update must report network/unverified status. No production code change; no waiver of actual offline behavior. Root cause of physical Safari incident remains unconfirmed. Release HOLD until both engines pass.
+
+
+## 1.12.0 Smart Navigator — owner-approved map redesign (WIP, unpublished)
+
+Owner screenshot IMG_2593: at 100% on iPhone several labels are omitted, displaced labels are ambiguous, and control panels compete for screen space. Preserve 35 flight nodes, 272 directed edges, both profile keys, discovered IDs and routing preferences. Do not mix map work into the 1.11.5 recovery PR; first integrate the stable recovery baseline when accepted.
+
+- Implemented in this branch: stable per-continent marker numbers, matching numbered labels, color and status symbols, fallback clickable list with flight-point name and discovery state; north/south/alphabetical list sorting separately per continent. No new geometry or routing data. Added automated regression assertions for mapping, ordering and selected detail. Local JS/Python syntax checked; functional browser CI and real iPhone review pending (local Chromium executable missing).
+- Next: compact mobile map controls, pinch centering, map position memory and clearer point cards; improve the existing private map image import/calibration without transmitting player images. Accurate bundled geography requires documented reusable rights and verified alignment (no fabricated outlines or copied game art). Until then label the atlas as schematic.
+- Level suitability and safer routing require verified Forever zone-level and edge-risk data; unknown risk must not be presented as safe. Preserve current routing graph and time estimates until independently validated.
+- Full-profile export/import, overview improvements and route visualization are planned for the consolidated 1.12.0 candidate. No release/version bump until coherent app shell/assets and migration tests are ready.
+- Release gates: 1.11.5 recovery accepted, map functional regression on both engines, physical iPhone visual acceptance, no profile loss, no production deployment without owner decision. This branch is a development preview, still carries the base version 1.11.5.
+
+
+### 1.12.0 consolidated candidate — unpublished
+- Added route overlay, full dual-profile backup, level guide and a 34-entry dungeon/wing catalog (8 existing route endpoints). Catalog does not invent routes for missing graph nodes. Source: https://www.wowhead.com/forever-ptr/guide/dungeons-overview-locations-details (2026-11-26).
+- R5-based preview WebKit run 50563857208 failed readiness: SecurityError on worker-update, active worker without controlling client. Consolidated candidate avoids redundant registration/update for same server version and requests claim from a verified active worker on uncontrolled pages. No automatic reload and no profile changes. Root cause not proven; full migration gates remain mandatory.
+- Coherent version 1.12.0 across HTML, worker, version endpoint and tests; no production publication. Require green Chromium + WebKit and physical iPhone review.
+
+
+### 1.12.1 — iPhone map feedback
+Single visible continent with per-continent count/switch, filtered auto-fit with optional full extent, labels without repeated numbers and leader connectors, original schematic backdrop (not verified coastline nor game art), preserved user-private image calibration. Separate candidate version to avoid ambiguous PWA cache identity. Await CI and private actual iPhone review; production unchanged.
+
+
+### 1.12.2 — iPhone map readability and PWA candidate
+No fabricated coastline; explicit schematic/private map switch, local map persists, single-continent selector always available, small markers retain 44px targets, expanded collision candidates and immediately visible complete name list. New service worker serves version-labelled no-store navigation responses and claims after cache cleanup. Explicit update action uses fresh versioned navigation; migration gate checks fully activated controller and tests prior production and both preview versions. No production changes.
+
+
+### 1.12.3 consolidated candidate — owner-approved, unpublished (2026-12-20)
+- Preserve 1.12.2 map, profile, route, level guide and dungeon improvements; production screenshots confirm 1.11.4 active profile 12/35, travel calculates, intermittent startup failure. Actual device root cause unknown.
+- Prior migration failure: old document after confirmed new controller in both engines. Introduce canonical versioned navigation/verified cached shell, response trace in strict single-reload migration, add 1.12.2 baseline. Independent read-only rescue backup on boot failure; suppress profile writes until initialization succeeds; green offline status requires successful boot; visible changelog. No production modification. CI and physical Safari gates remain.
+
+
+### 1.12.3 R2 — isolated update recovery, unchanged feature scope
+Run 50642887684: Chromium functional regression and startup rescue PASS; automatic migrations from five baselines FAIL (new controller confirmed but stale navigation; new worker navigation trace empty). WebKit smoke FAIL offline readiness, migrations and rescue not run. Restore the previously passing 1.12.0 worker pattern (claim before cleanup, no synthetic navigation redirect); use new revision-specific cache, coalesce UI verification, acknowledge verified claim, provide manual versioned navigation when worker is ready but tab is uncontrolled. Independently test fresh-tab manual recovery using same context without clearing storage even if single reload fails; preserve FAIL for automatic gate. Split CI checks so WebKit smoke failure cannot suppress migration/rescue evidence. No direct production changes; no new public version. Physical iPhone check pending.
+
+
+### 1.12.3 R3 — GitHub Pages release candidate, owner-approved manual update
+Prior R2 CI 50646985505: functional and rescue checks passed; all ten manual migrations preserved profiles and passed offline reload, while automatic single reload failed. Owner approved manual versioned navigation and requested publication on GitHub because the private Safari preview reports a service-worker redirected-response error. Normalize only verified redirected HTML navigation responses, retain original profile keys and add a real HTTP redirect fixture in both engines. Manual migration remains mandatory; automatic single reload remains visibly reported as FAIL when it fails, and strict test invocation still fails. CI's explicit manual-release mode accepts only that known limitation, not profile, offline, redirect or other UI failures. Preserve a production rollback branch. Physical iPhone verification remains outstanding.
