@@ -235,5 +235,50 @@ with sync_playwright() as pw:
     expect(mp.locator(".customMap11")).to_have_count(0)
     mc.close()
     print("PASS private map persistence, offline reload and explicit removal")
+    # Route overlay and full two-character backup round trip.
+    bc=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
+    bp=bc.new_page()
+    berr=[]
+    bp.on("pageerror",lambda e:berr.append(str(e)))
+    bp.goto(URL)
+    bp.evaluate("""([a,b])=>{
+        localStorage.setItem(a,JSON.stringify({known:['IF','SW'],race:'dwarf',className:'warrior',level:35,characterName:'Main',flight:'known',locations:{travel:['IF','SW']}}));
+        localStorage.setItem(b,JSON.stringify({known:['BB'],race:'human',className:'warrior',level:22,characterName:'Alt'}));
+        localStorage.setItem('wowNavigatorActiveProfile11','original');
+    }""",[ORIGINAL,SECOND])
+    bp.reload()
+    bp.locator('[data-view="route"]').click()
+    bp.locator("#showRouteMap120").click()
+    expect(bp.locator("#mapRoutePanel120")).to_be_visible()
+    expect(bp.locator("#continent11")).to_have_value("all")
+    assert bp.locator(".routeOverlay120 line").count()>=1
+    bp.locator("#hideRoute120").click()
+    expect(bp.locator(".routeOverlay120")).to_have_count(0)
+    bp.locator('[data-view="settings"]').click()
+    bp.locator("#fullBackup120 summary").click()
+    bp.locator("#makeFullBackup120").click()
+    raw=bp.locator("#fullBackupText120").input_value()
+    backup=json.loads(raw)
+    assert backup["schema"]==1
+    assert json.loads(backup["data"][ORIGINAL])["known"]==["IF","SW"]
+    assert json.loads(backup["data"][SECOND])["characterName"]=="Alt"
+    bp.locator("#fullBackupText120").fill('{"schema":999}')
+    bp.locator("#restoreFullBackup120").click()
+    expect(bp.locator("#fullBackupStatus120")).to_contain_text("Neplatná")
+    bp.locator("#fullBackupText120").fill(raw)
+    bp.once("dialog",lambda d:d.dismiss())
+    bp.locator("#restoreFullBackup120").click()
+    expect(bp.locator("#fullBackupStatus120")).to_contain_text("zrušená")
+    bp.evaluate("(k)=>localStorage.setItem(k,JSON.stringify({known:['RA']}))",SECOND)
+    bp.once("dialog",lambda d:d.accept())
+    bp.locator("#restoreFullBackup120").click()
+    expect(bp.locator("#overviewCount11")).to_have_text("2/35")
+    bp.locator("#profileSelect11").select_option("second")
+    expect(bp.locator("#overviewCharacter11")).to_contain_text("Alt")
+    expect(bp.locator("#overviewCount11")).to_have_text("1/35")
+    assert bp.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).known",SECOND)==["BB"]
+    assert not berr,berr
+    bc.close()
+    print("PASS route overlay and full profile backup validation / restore")
     browser.close()
     print("PASS: mobile Chromium, profiles, map/list, filters, route, backup, offline reload, corruption guard")
