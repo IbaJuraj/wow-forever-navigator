@@ -45,6 +45,24 @@ with sync_playwright() as pw:
     page.locator("#continent11").select_option("ek")
     page.locator("#mapMode11").click()
     expect(page.locator(".map-marker11")).to_have_count(17)
+    expect(page.locator("#mapIndexBody120 button")).to_have_count(17)
+    coords120=page.locator(".map-marker11").evaluate_all("(es)=>Object.fromEntries(es.map(e=>[e.dataset.point,parseFloat(e.style.top)]))")
+    numbers120=page.locator(".map-marker11").evaluate_all("(es)=>es.map(e=>parseInt(e.querySelector('.geoDot11').textContent))")
+    assert numbers120==list(range(1,18)),numbers120
+    page.locator("#listMode11").click()
+    for order120,reverse120 in [("south",True),("north",False)]:
+        page.locator("#listSortSelect120").select_option(order120)
+        ids120=page.locator("#knownList input").evaluate_all("(es)=>es.map(e=>e.value)")
+        ys120=[coords120[x] for x in ids120]
+        assert ys120==sorted(ys120,reverse=reverse120),(order120,ys120)
+    page.locator("#listSortSelect120").select_option("name")
+    page.locator("#mapMode11").click()
+    if page.locator("#mapIndex120").get_attribute("open") is None:
+        page.locator("#mapIndex120 summary").click()
+    page.locator('[data-index-point="NK"]').click()
+    expect(page.locator("#mapTitle11")).to_contain_text("Nethergarde")
+    expect(page.locator('[data-point="NK"]')).to_have_attribute("aria-pressed","true")
+    page.locator("#mapCloseDetail11").click()
     expect(page.locator("#mapLabels11")).to_be_checked()
     expect(page.locator(".geoLabel11.placed11").first).to_be_visible()
     expect(page.locator(".mapLand11 ellipse")).to_have_count(0)
