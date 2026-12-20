@@ -158,3 +158,7 @@ Owner screenshot IMG_2593: at 100% on iPhone several labels are omitted, displac
 
 ### 1.12.1 — iPhone map feedback
 Single visible continent with per-continent count/switch, filtered auto-fit with optional full extent, labels without repeated numbers and leader connectors, original schematic backdrop (not verified coastline nor game art), preserved user-private image calibration. Separate candidate version to avoid ambiguous PWA cache identity. Await CI and private actual iPhone review; production unchanged.
+
+
+### 1.12.2 — iPhone map readability and PWA candidate
+No fabricated coastline; explicit schematic/private map switch, local map persists, single-continent selector always available, small markers retain 44px targets, expanded collision candidates and immediately visible complete name list. New service worker serves version-labelled no-store navigation responses and claims after cache cleanup. Explicit update action uses fresh versioned navigation; migration gate checks fully activated controller and tests prior production and both preview versions. No production changes.

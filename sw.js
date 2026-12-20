@@ -1,4 +1,4 @@
-const VERSION='1.12.1';
+const VERSION='1.12.2';
 const RECOVERY_BRIDGE=true; // One-time recovery; future releases set false.
 const PREFIX='wow-navigator:'+self.registration.scope+':';
 const CACHE=PREFIX+'r1:'+VERSION;
@@ -13,17 +13,18 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  catch(e){await caches.delete(CACHE);throw e;}
  if(RECOVERY_BRIDGE)await self.skipWaiting();
 })()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('message',event=>{
  if(event.data?.type==='CLAIM_IF_READY'){event.waitUntil((async()=>{if(await complete())await self.clients.claim()})());return;}
  if(event.data?.type==='ACTIVATE'){event.waitUntil(self.skipWaiting());return;}
  if(event.data?.type==='NAVIGATOR_STATUS'&&event.ports[0])event.waitUntil((async()=>{let ready=false;try{ready=await complete()}catch{}event.ports[0].postMessage({version:VERSION,ready,scope:self.registration.scope});})());
 });
+function shellResponse124(response){const headers=new Headers(response.headers);headers.delete('Content-Length');headers.delete('Content-Encoding');headers.set('Cache-Control','no-store');headers.set('X-Navigator-Shell',VERSION);return new Response(response.body,{status:response.status,statusText:response.statusText,headers})}
 async function navigation(request){
  const cache=await caches.open(CACHE);
  // Always prefer this worker's complete, verified shell. Do not mix future HTML with the current worker.
- const local=await cache.match(home);if(local&&await validShell(local))return local;
- try{const response=await fetch(new Request(request,{cache:'reload'}));if(await validShell(response))return response;}catch{}
+ const local=await cache.match(home);if(local&&await validShell(local))return shellResponse124(local);
+ try{const response=await fetch(new Request(request,{cache:'reload'}));if(await validShell(response))return shellResponse124(response);}catch{}
  return new Response('WoW Navigator: offline shell unavailable. Reconnect and reload.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
 }
 self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url),scope=new URL(self.registration.scope);if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
