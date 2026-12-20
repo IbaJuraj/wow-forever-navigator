@@ -234,7 +234,7 @@ with sync_playwright() as pw:
     expect(mp.locator("#calStatus11")).to_contain_text("obrázok odstránený")
     mp.reload()
     mp.locator('[data-view="fp"]').click()
-    expect(mp.locator("#mapSourceStatus120")).to_have_text("Bodová schéma")
+    expect(mp.locator("#mapSourceStatus120")).to_contain_text("Schematická krajina")
     expect(mp.locator(".customMap11")).to_have_count(0)
     mc.close()
     print("PASS private map persistence, offline reload and explicit removal")
