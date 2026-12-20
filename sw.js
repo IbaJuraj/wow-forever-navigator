@@ -1,7 +1,11 @@
 const VERSION='1.11.5';
 const RECOVERY_BRIDGE=true; // One-time recovery; future releases set false.
 const PREFIX='wow-navigator:'+self.registration.scope+':';
-const CACHE=PREFIX+'r7:'+VERSION;
+const CACHE=PREFIX+'r8:'+VERSION;
+// New controller identity can become observable before navigation plumbing
+// settles in the browser. Do not advertise a ready shell during that window.
+const CONTROL_SETTLE_MS=1200;
+let controlReadyAfter=Date.now()+CONTROL_SETTLE_MS;
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 const home=new URL('./index.html',self.registration.scope).href;
 const urls=FILES.map(f=>new URL(f,self.registration.scope).href);
@@ -20,10 +24,11 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);
  if(self.registration.navigationPreload)await self.registration.navigationPreload.disable().catch(()=>{});
  await self.clients.claim();
+ controlReadyAfter=Date.now()+CONTROL_SETTLE_MS;
 })()));
 self.addEventListener('message',event=>{
  if(event.data?.type==='ACTIVATE'){event.waitUntil(self.skipWaiting());return;}
- if(event.data?.type==='NAVIGATOR_STATUS'&&event.ports[0])event.waitUntil((async()=>{let ready=false;try{ready=await complete()}catch{}event.ports[0].postMessage({version:VERSION,ready,scope:self.registration.scope});})());
+ if(event.data?.type==='NAVIGATOR_STATUS'&&event.ports[0])event.waitUntil((async()=>{let ready=false;try{ready=Date.now()>=controlReadyAfter&&self.registration.active?.state==='activated'&&await complete()}catch{}event.ports[0].postMessage({version:VERSION,ready,scope:self.registration.scope});})());
 });
 async function shellResponse(response,source){
  if(!(await validShell(response)))return null;
