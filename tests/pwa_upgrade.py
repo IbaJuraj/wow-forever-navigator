@@ -103,7 +103,7 @@ try:
             # is already controlled by the new worker. Request identity from its controller.
             try:
                 print(f"PHASE {engine} {prior}: verify new controller",flush=True)
-                page.wait_for_function("""async()=>{const worker=navigator.serviceWorker.controller;if(!worker)return false;const answer=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])});return worker===navigator.serviceWorker.controller&&answer?.version==='1.11.5'&&answer.ready===true}""",timeout=30000)
+                page.wait_for_function("""async()=>{const worker=navigator.serviceWorker.controller;const r=await navigator.serviceWorker.getRegistration();if(!worker||worker.state!=='activated'||r?.active!==worker||r.installing||r.waiting)return false;const answer=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])});return worker===navigator.serviceWorker.controller&&worker.state==='activated'&&r.active===worker&&!r.installing&&!r.waiting&&answer?.version==='1.11.5'&&answer.ready===true}""",timeout=30000)
                 expect(page.locator("main > .eyebrow")).to_contain_text("V"+prior)
                 print(f"PHASE {engine} {prior}: online reload",flush=True)
                 page.reload()
