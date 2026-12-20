@@ -1,7 +1,7 @@
-const VERSION='1.11.5';
+const VERSION='1.12.0';
 const RECOVERY_BRIDGE=true; // One-time recovery; future releases set false.
 const PREFIX='wow-navigator:'+self.registration.scope+':';
-const CACHE=PREFIX+'r2:'+VERSION;
+const CACHE=PREFIX+'r1:'+VERSION;
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 const home=new URL('./index.html',self.registration.scope).href;
 const urls=FILES.map(f=>new URL(f,self.registration.scope).href);
@@ -15,6 +15,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);})()));
 self.addEventListener('message',event=>{
+ if(event.data?.type==='CLAIM_IF_READY'){event.waitUntil((async()=>{if(await complete())await self.clients.claim()})());return;}
  if(event.data?.type==='ACTIVATE'){event.waitUntil(self.skipWaiting());return;}
  if(event.data?.type==='NAVIGATOR_STATUS'&&event.ports[0])event.waitUntil((async()=>{let ready=false;try{ready=await complete()}catch{}event.ports[0].postMessage({version:VERSION,ready,scope:self.registration.scope});})());
 });

@@ -148,3 +148,9 @@ Owner screenshot IMG_2593: at 100% on iPhone several labels are omitted, displac
 - Level suitability and safer routing require verified Forever zone-level and edge-risk data; unknown risk must not be presented as safe. Preserve current routing graph and time estimates until independently validated.
 - Full-profile export/import, overview improvements and route visualization are planned for the consolidated 1.12.0 candidate. No release/version bump until coherent app shell/assets and migration tests are ready.
 - Release gates: 1.11.5 recovery accepted, map functional regression on both engines, physical iPhone visual acceptance, no profile loss, no production deployment without owner decision. This branch is a development preview, still carries the base version 1.11.5.
+
+
+### 1.12.0 consolidated candidate — unpublished
+- Added route overlay, full dual-profile backup, level guide and a 34-entry dungeon/wing catalog (8 existing route endpoints). Catalog does not invent routes for missing graph nodes. Source: https://www.wowhead.com/forever-ptr/guide/dungeons-overview-locations-details (2026-11-26).
+- R5-based preview WebKit run 50563857208 failed readiness: SecurityError on worker-update, active worker without controlling client. Consolidated candidate avoids redundant registration/update for same server version and requests claim from a verified active worker on uncontrolled pages. No automatic reload and no profile changes. Root cause not proven; full migration gates remain mandatory.
+- Coherent version 1.12.0 across HTML, worker, version endpoint and tests; no production publication. Require green Chromium + WebKit and physical iPhone review.

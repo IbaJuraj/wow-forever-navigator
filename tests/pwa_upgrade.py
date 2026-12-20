@@ -103,11 +103,11 @@ try:
             # is already controlled by the new worker. Request identity from its controller.
             try:
                 print(f"PHASE {engine} {prior}: verify new controller",flush=True)
-                page.wait_for_function("""async()=>{const worker=navigator.serviceWorker.controller;if(!worker)return false;const answer=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])});return worker===navigator.serviceWorker.controller&&answer?.version==='1.11.5'&&answer.ready===true}""",timeout=30000)
+                page.wait_for_function("""async()=>{const worker=navigator.serviceWorker.controller;if(!worker)return false;const answer=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])});return worker===navigator.serviceWorker.controller&&answer?.version==='1.12.0'&&answer.ready===true}""",timeout=30000)
                 expect(page.locator("main > .eyebrow")).to_contain_text("V"+prior)
                 print(f"PHASE {engine} {prior}: online reload",flush=True)
                 page.reload()
-                expect(page.locator("main > .eyebrow")).to_contain_text("V1.11.5",timeout=20000)
+                expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.0",timeout=20000)
                 expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
             except Exception:
                 print("Migration diagnostics",engine,prior,page.url,page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,waiting:r?.waiting?.state,installing:r?.installing?.state,keys:await caches.keys(),version:document.querySelector('main > .eyebrow')?.textContent,status:document.querySelector('#pwaStatus')?.textContent}}"""),flush=True)
@@ -118,7 +118,7 @@ try:
             assert page.evaluate("(k)=>JSON.parse(localStorage.getItem(k+':second')).known",KEY)==["IF"]
             page.locator('[data-view="settings"]').click()
             page.locator("#checkUpdate15").click()
-            expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.11.5",timeout=25000)
+            expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.0",timeout=25000)
             print(f"PHASE {engine} {prior}: origin outage",flush=True)
             # Chromium emulation was proven. WebKit 18.4 returned an internal
             # navigation error with set_offline(True); test actual origin loss
@@ -131,7 +131,7 @@ try:
                 assert page.evaluate("""async()=>{try{await fetch('./version.json?offline-proof='+Date.now(),{cache:'no-store'});return false}catch{return true}}"""), "Origin unexpectedly reachable"
                 print(f"PHASE {engine} {prior}: offline reload",flush=True)
                 page.reload()
-                expect(page.locator("main > .eyebrow")).to_contain_text("V1.11.5")
+                expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.0")
                 expect(page.locator("#overviewCount11")).to_have_text("12/35")
                 expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
                 assert set(page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).known",KEY))==set(KNOWN)

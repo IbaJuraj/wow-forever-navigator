@@ -48,7 +48,7 @@ with sync_playwright() as pw:
     expect(page.locator("#checkUpdate15")).to_be_visible()
     page.locator("#checkUpdate15").click()
     try:
-        expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.11.5",timeout=25000)
+        expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.0",timeout=25000)
     except Exception:
         print("WebKit manual update diagnostics",page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {online:navigator.onLine,controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,installing:r?.installing?.state,waiting:r?.waiting?.state,keys:await caches.keys()}}"""),flush=True)
         raise
