@@ -247,6 +247,15 @@ with sync_playwright() as pw:
         localStorage.setItem('wowNavigatorActiveProfile11','original');
     }""",[ORIGINAL,SECOND])
     bp.reload()
+    expect(bp.locator("#levelGuideHint121")).to_contain_text("Level 35")
+    assert set(bp.locator("#levelZonesRows121 [data-guide-point]").evaluate_all("(es)=>es.map(e=>e.dataset.guidePoint)"))=={"RP","BB","NP"}
+    assert set(bp.locator("#levelDungeonRows121 [data-guide-point]").evaluate_all("(es)=>es.map(e=>e.dataset.guidePoint)"))=={"GN","RF"}
+    bp.locator("#levelMap121").click()
+    expect(bp.locator("#levelFilter121")).to_have_value("range")
+    expect(bp.locator(".map-marker11")).to_have_count(3)
+    bp.locator('[data-view="overview"]').click()
+    bp.locator('#levelZonesRows121 [data-guide-point="RP"] button').click()
+    expect(bp.locator("#mapTitle11")).to_contain_text("Refuge Pointe")
     bp.locator('[data-view="route"]').click()
     bp.locator("#showRouteMap120").click()
     expect(bp.locator("#mapRoutePanel120")).to_be_visible()
