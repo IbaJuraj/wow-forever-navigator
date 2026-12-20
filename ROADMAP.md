@@ -162,3 +162,8 @@ Single visible continent with per-continent count/switch, filtered auto-fit with
 
 ### 1.12.2 — iPhone map readability and PWA candidate
 No fabricated coastline; explicit schematic/private map switch, local map persists, single-continent selector always available, small markers retain 44px targets, expanded collision candidates and immediately visible complete name list. New service worker serves version-labelled no-store navigation responses and claims after cache cleanup. Explicit update action uses fresh versioned navigation; migration gate checks fully activated controller and tests prior production and both preview versions. No production changes.
+
+
+### 1.12.3 consolidated candidate — owner-approved, unpublished (2026-12-20)
+- Preserve 1.12.2 map, profile, route, level guide and dungeon improvements; production screenshots confirm 1.11.4 active profile 12/35, travel calculates, intermittent startup failure. Actual device root cause unknown.
+- Prior migration failure: old document after confirmed new controller in both engines. Introduce canonical versioned navigation/verified cached shell, response trace in strict single-reload migration, add 1.12.2 baseline. Independent read-only rescue backup on boot failure; suppress profile writes until initialization succeeds; green offline status requires successful boot; visible changelog. No production modification. CI and physical Safari gates remain.

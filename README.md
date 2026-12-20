@@ -1,9 +1,5 @@
-# WoW Forever Navigator 1.11.5 (candidate)
+# WoW Forever Navigator 1.12.3 (candidate — unpublished)
 
-Alliance PWA for travel and flight points. The character editor validates the full WoW Forever race/class matrix including both Skyborne variants; Horde profiles are recognized but Horde travel is unsupported. Mounts require learned riding/mount confirmation and appropriate level. Existing profile keys and flight point data remain compatible. Offline atlas is not a licensed terrain map. WOWFP1 backs up flight points only.
+Alliance PWA with 35 flight points, estimated travel routes, a level guide, 34 dungeon/wing entries (8 routed), compact schematic map and locally stored private map images. Existing profiles and flight-point keys remain compatible. Full profile backup and boot-failure rescue export are available; no player data is sent to a server. Real geographic artwork is not bundled.
 
-Mobile map and settings are compact; geographical artwork remains pending verified rights and alignment.
-
-All tabs use one compact header; iPhone installation instructions are in Settings.
-
-Settings includes manual version check. 1.11.5 is a one-time cache recovery bridge; future releases should disable RECOVERY_BRIDGE in sw.js.
+Settings offers manual update check and release notes. The recovery worker verifies its complete version before activation and navigates to a version-specific URL. Production release remains gated on migration and UI tests in both engines and physical iPhone acceptance.

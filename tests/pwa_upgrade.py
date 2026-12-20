@@ -12,7 +12,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 FILES=["index.html","sw.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"]
-BASES=[("1.11.3","9d4157247fb7c1369b74ef751569a5d5b54e8a62"),("1.11.4","088155835134310fc2384470cdd7d2917e543ecc"),("1.12.0","26b7b9ec4bab4c923739055758c1452f03810583"),("1.12.1","b1623efc4487e395610315a28426c6661afb4ac3")]
+BASES=[("1.11.3","9d4157247fb7c1369b74ef751569a5d5b54e8a62"),("1.11.4","088155835134310fc2384470cdd7d2917e543ecc"),("1.12.0","26b7b9ec4bab4c923739055758c1452f03810583"),("1.12.1","b1623efc4487e395610315a28426c6661afb4ac3"),("1.12.2","3f9de075556be295ae4cdb7907d27702b004d428")]
 KEY="wowForeverRoutesV17"
 KNOWN=["SW","IF","LA","DS","SH","BB","MH","TE","RP","SS","CC","FK"]
 # Avoid HTTP 304 caused by replacing files within the same timestamp second.
@@ -103,13 +103,15 @@ try:
             # is already controlled by the new worker. Request identity from its controller.
             try:
                 print(f"PHASE {engine} {prior}: verify new controller",flush=True)
-                page.wait_for_function("""async()=>{const worker=navigator.serviceWorker.controller,r=await navigator.serviceWorker.getRegistration();if(!worker||r?.active!==worker||worker.state!=='activated'||r.waiting||r.installing)return false;const answer=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])});return worker===navigator.serviceWorker.controller&&answer?.version==='1.12.2'&&answer.ready===true}""",timeout=30000)
+                page.wait_for_function("""async()=>{const worker=navigator.serviceWorker.controller,r=await navigator.serviceWorker.getRegistration();if(!worker||r?.active!==worker||worker.state!=='activated'||r.waiting||r.installing)return false;const answer=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])});return worker===navigator.serviceWorker.controller&&answer?.version==='1.12.3'&&answer.ready===true}""",timeout=30000)
                 expect(page.locator("main > .eyebrow")).to_contain_text("V"+prior)
                 print(f"PHASE {engine} {prior}: online reload",flush=True)
-                page.reload()
-                expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.2",timeout=20000)
+                response=page.reload()
+                print("Navigation response", response.url if response else None, response.status if response else None, response.from_service_worker if response else None,flush=True)
+                expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.3",timeout=20000)
                 expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
             except Exception:
+                print("Worker trace",page.evaluate("""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(null);const ch=new MessageChannel(),timer=setTimeout(()=>resolve(null),2000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])})"""),flush=True)
                 print("Migration diagnostics",engine,prior,page.url,page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,waiting:r?.waiting?.state,installing:r?.installing?.state,keys:await caches.keys(),version:document.querySelector('main > .eyebrow')?.textContent,status:document.querySelector('#pwaStatus')?.textContent}}"""),flush=True)
                 raise
             expect(page.locator("#overviewCount11")).to_have_text("12/35")
@@ -118,7 +120,7 @@ try:
             assert page.evaluate("(k)=>JSON.parse(localStorage.getItem(k+':second')).known",KEY)==["IF"]
             page.locator('[data-view="settings"]').click()
             page.locator("#checkUpdate15").click()
-            expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.2",timeout=25000)
+            expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.3",timeout=25000)
             print(f"PHASE {engine} {prior}: origin outage",flush=True)
             # Chromium emulation was proven. WebKit 18.4 returned an internal
             # navigation error with set_offline(True); test actual origin loss
@@ -131,7 +133,7 @@ try:
                 assert page.evaluate("""async()=>{try{await fetch('./version.json?offline-proof='+Date.now(),{cache:'no-store'});return false}catch{return true}}"""), "Origin unexpectedly reachable"
                 print(f"PHASE {engine} {prior}: offline reload",flush=True)
                 page.reload()
-                expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.2")
+                expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.3")
                 expect(page.locator("#overviewCount11")).to_have_text("12/35")
                 expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
                 assert set(page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).known",KEY))==set(KNOWN)
