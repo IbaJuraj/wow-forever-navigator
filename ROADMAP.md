@@ -137,3 +137,14 @@ R2 migration test now demands direct controller identity and complete-cache resp
 
 ### 1.11.5 R3 — origin outage acceptance
 R2 run 49380007883: Chromium PASS both real migrations, 12/35 and secondary profile preserved, manual check and offline reload. WebKit smoke PASS; first old-release migration passed online controller/HTML/profile/current-version checks, then Playwright WebKit reported internal error on Page.reload with context.set_offline(True). R3 retains Chromium emulation and tests WebKit actual origin connection shutdown instead: uncached network probe must reject, reload must render current shell, complete cache indicator and both profiles must remain, manual update must report network/unverified status. No production code change; no waiver of actual offline behavior. Root cause of physical Safari incident remains unconfirmed. Release HOLD until both engines pass.
+
+
+## 1.12.0 Smart Navigator — owner-approved map redesign (WIP, unpublished)
+
+Owner screenshot IMG_2593: at 100% on iPhone several labels are omitted, displaced labels are ambiguous, and control panels compete for screen space. Preserve 35 flight nodes, 272 directed edges, both profile keys, discovered IDs and routing preferences. Do not mix map work into the 1.11.5 recovery PR; first integrate the stable recovery baseline when accepted.
+
+- Implemented in this branch: stable per-continent marker numbers, matching numbered labels, color and status symbols, fallback clickable list with flight-point name and discovery state; north/south/alphabetical list sorting separately per continent. No new geometry or routing data. Added automated regression assertions for mapping, ordering and selected detail. Local JS/Python syntax checked; functional browser CI and real iPhone review pending (local Chromium executable missing).
+- Next: compact mobile map controls, pinch centering, map position memory and clearer point cards; improve the existing private map image import/calibration without transmitting player images. Accurate bundled geography requires documented reusable rights and verified alignment (no fabricated outlines or copied game art). Until then label the atlas as schematic.
+- Level suitability and safer routing require verified Forever zone-level and edge-risk data; unknown risk must not be presented as safe. Preserve current routing graph and time estimates until independently validated.
+- Full-profile export/import, overview improvements and route visualization are planned for the consolidated 1.12.0 candidate. No release/version bump until coherent app shell/assets and migration tests are ready.
+- Release gates: 1.11.5 recovery accepted, map functional regression on both engines, physical iPhone visual acceptance, no profile loss, no production deployment without owner decision. This branch is a development preview, still carries the base version 1.11.5.
