@@ -32,7 +32,9 @@ with sync_playwright() as pw:
     assert set(page.locator("#levelZonesRows121 [data-guide-point]").evaluate_all("(es)=>es.map(e=>e.dataset.guidePoint)"))=={"RP","BB","NP"}
     assert set(page.locator("#levelDungeonRows121 [data-guide-point]").evaluate_all("(es)=>es.map(e=>e.dataset.guidePoint)"))=={"RF","GN"}
     page.locator("#levelMap121").click()
-    expect(page.locator(".map-marker11")).to_have_count(3)
+    expect(page.locator(".map-marker11")).to_have_count(2)
+    page.locator('[data-map-continent123="kal"]').click()
+    expect(page.locator(".map-marker11")).to_have_count(1)
     page.locator("#levelFilter121").select_option("all")
     page.locator('[data-filter12="all"]').click()
     page.locator("#continent11").select_option("ek")
@@ -48,7 +50,7 @@ with sync_playwright() as pw:
     expect(page.locator("#checkUpdate15")).to_be_visible()
     page.locator("#checkUpdate15").click()
     try:
-        expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.0",timeout=25000)
+        expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.1",timeout=25000)
     except Exception:
         print("WebKit manual update diagnostics",page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {online:navigator.onLine,controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,installing:r?.installing?.state,waiting:r?.waiting?.state,keys:await caches.keys()}}"""),flush=True)
         raise

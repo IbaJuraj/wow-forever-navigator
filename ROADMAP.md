@@ -154,3 +154,7 @@ Owner screenshot IMG_2593: at 100% on iPhone several labels are omitted, displac
 - Added route overlay, full dual-profile backup, level guide and a 34-entry dungeon/wing catalog (8 existing route endpoints). Catalog does not invent routes for missing graph nodes. Source: https://www.wowhead.com/forever-ptr/guide/dungeons-overview-locations-details (2026-11-26).
 - R5-based preview WebKit run 50563857208 failed readiness: SecurityError on worker-update, active worker without controlling client. Consolidated candidate avoids redundant registration/update for same server version and requests claim from a verified active worker on uncontrolled pages. No automatic reload and no profile changes. Root cause not proven; full migration gates remain mandatory.
 - Coherent version 1.12.0 across HTML, worker, version endpoint and tests; no production publication. Require green Chromium + WebKit and physical iPhone review.
+
+
+### 1.12.1 — iPhone map feedback
+Single visible continent with per-continent count/switch, filtered auto-fit with optional full extent, labels without repeated numbers and leader connectors, original schematic backdrop (not verified coastline nor game art), preserved user-private image calibration. Separate candidate version to avoid ambiguous PWA cache identity. Await CI and private actual iPhone review; production unchanged.
