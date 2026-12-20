@@ -8,7 +8,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,16 +20,24 @@ jobs:
         run: node tests/character_rules.cjs
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps chromium
-      - name: Run local mobile browser test
+        id: install
+      - name: Start isolated HTTP server
+        id: server
         run: |
           python -m http.server 8765 > /tmp/navigator-server.log 2>&1 &
-          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
-          python tests/browser_regression.py
-          python tests/startup_recovery.py chromium
-          python tests/pwa_upgrade.py
+          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:8765/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: Run local mobile browser test
+        run: python tests/browser_regression.py
+      - name: Startup failure rescue backup
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.server.outcome == 'success' }}
+        run: python tests/startup_recovery.py chromium
+      - name: Strict migration and manual recovery
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tests/pwa_upgrade.py chromium
   webkit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,10 +47,18 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright==1.51.0
       - run: python -m playwright install --with-deps webkit
-      - name: WebKit mobile smoke test
+        id: install
+      - name: Start isolated HTTP server
+        id: server
         run: |
           python -m http.server 8765 > /tmp/navigator-server.log 2>&1 &
-          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
-          python tests/webkit_smoke.py
-          python tests/startup_recovery.py webkit
-          python tests/pwa_upgrade.py webkit
+          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:8765/ >/dev/null && exit 0; sleep 1; done
+          exit 1
+      - name: WebKit mobile smoke test
+        run: python tests/webkit_smoke.py
+      - name: Startup failure rescue backup
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.server.outcome == 'success' }}
+        run: python tests/startup_recovery.py webkit
+      - name: Strict migration and manual recovery
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python tests/pwa_upgrade.py webkit

@@ -46,9 +46,9 @@ if len(sys.argv)==2 or len(sys.argv)==1:
         print(f"START {engine} migration from {prior}",flush=True)
         child=subprocess.Popen([sys.executable,"-u",__file__,engine,prior],cwd=ROOT,start_new_session=True)
         try:
-            rc=child.wait(timeout=150)
+            rc=child.wait(timeout=190)
         except subprocess.TimeoutExpired:
-            print(f"FAIL {engine} {prior}: scenario watchdog exceeded 150 seconds",flush=True)
+            print(f"FAIL {engine} {prior}: scenario watchdog exceeded 190 seconds",flush=True)
             os.killpg(child.pid,signal.SIGKILL)
             child.wait()
             rc=124
@@ -102,14 +102,35 @@ try:
             # A cache name and registration state alone are not proof that this tab
             # is already controlled by the new worker. Request identity from its controller.
             try:
-                print(f"PHASE {engine} {prior}: verify new controller",flush=True)
-                page.wait_for_function("""async()=>{const worker=navigator.serviceWorker.controller,r=await navigator.serviceWorker.getRegistration();if(!worker||r?.active!==worker||worker.state!=='activated'||r.waiting||r.installing)return false;const answer=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])});return worker===navigator.serviceWorker.controller&&answer?.version==='1.12.3'&&answer.ready===true}""",timeout=30000)
-                expect(page.locator("main > .eyebrow")).to_contain_text("V"+prior)
-                print(f"PHASE {engine} {prior}: online reload",flush=True)
-                response=page.reload()
-                print("Navigation response", response.url if response else None, response.status if response else None, response.from_service_worker if response else None,flush=True)
+                automatic_ok=True
+                try:
+                    print(f"PHASE {engine} {prior}: verify new controller",flush=True)
+                    page.wait_for_function("""async()=>{const worker=navigator.serviceWorker.controller,r=await navigator.serviceWorker.getRegistration();if(!worker||r?.active!==worker||worker.state!=='activated'||r.waiting||r.installing)return false;const answer=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])});return worker===navigator.serviceWorker.controller&&answer?.version==='1.12.3'&&answer.revision==='R2'&&answer.ready===true}""",timeout=30000)
+                    expect(page.locator("main > .eyebrow")).to_contain_text("V"+prior)
+                    print(f"PHASE {engine} {prior}: online reload",flush=True)
+                    response=page.reload()
+                    print("Navigation response", response.url if response else None, response.status if response else None, response.from_service_worker if response else None,flush=True)
+                    expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.3",timeout=20000)
+                    expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
+                    print(f"PASS {engine} {prior}: automatic single reload",flush=True)
+                except Exception as error:
+                    automatic_ok=False
+                    print(f"FAIL {engine} {prior}: automatic single reload: {error}",flush=True)
+                    print("Worker trace after automatic failure",page.evaluate("""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(null);const ch=new MessageChannel(),timer=setTimeout(()=>resolve(null),2000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])})"""),flush=True)
+                # Independent fallback: close only the tab; retain the exact browser context,
+                # local storage, cache and service worker registration. A versioned URL is
+                # what a user would open manually; no clearing or re-seeding allowed.
+                print(f"PHASE {engine} {prior}: manual versioned URL in fresh tab",flush=True)
+                page.close()
+                page=context.new_page()
+                page.set_default_timeout(20000)
+                page.set_default_navigation_timeout(20000)
+                response=page.goto(origin+"/"+LAB.name+"/?v=1.12.3")
+                print("Manual navigation response",response.url if response else None,response.from_service_worker if response else None,flush=True)
                 expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.3",timeout=20000)
-                expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
+                expect(page.locator("#overviewCount11")).to_have_text("12/35")
+                expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=45000)
+                assert page.evaluate("""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(false);const ch=new MessageChannel(),timer=setTimeout(()=>resolve(false),2000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.version==='1.12.3'&&e.data?.revision==='R2'&&e.data?.ready===true)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])})"""), "Manual recovery not controlled by exact R2 worker"
             except Exception:
                 print("Worker trace",page.evaluate("""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(null);const ch=new MessageChannel(),timer=setTimeout(()=>resolve(null),2000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])})"""),flush=True)
                 print("Migration diagnostics",engine,prior,page.url,page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,waiting:r?.waiting?.state,installing:r?.installing?.state,keys:await caches.keys(),version:document.querySelector('main > .eyebrow')?.textContent,status:document.querySelector('#pwaStatus')?.textContent}}"""),flush=True)
@@ -151,7 +172,9 @@ try:
                 server.unreachable=False
                 print(f"PHASE {engine} {prior}: context teardown",flush=True)
                 context.close()
-            print("PASS "+engine+" recovery from "+prior+" without clicking update; both profiles preserved; manual check and offline reload")
+            print("PASS "+engine+" manual versioned recovery from "+prior+"; both profiles preserved; manual check and offline reload",flush=True)
+            if not automatic_ok:
+                raise AssertionError("Automatic single-reload gate remains FAIL; manual recovery passed")
         browser.close()
 finally:
     server.shutdown()

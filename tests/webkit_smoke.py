@@ -21,7 +21,7 @@ with sync_playwright() as pw:
     try:
         expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
     except Exception:
-        print("WebKit readiness diagnostics",page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,installing:r?.installing?.state,keys:await caches.keys()}}"""),flush=True)
+        print("WebKit readiness diagnostics",page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,installing:r?.installing?.state,keys:await caches.keys(),url:location.href,version:document.querySelector("main > .eyebrow")?.textContent,status:document.querySelector("#pwaStatus")?.textContent}}"""),flush=True)
         raise
     header=lambda:page.evaluate("()=>[...document.querySelectorAll('main > .eyebrow,main > h1,#pwaStatus,#profile11,#nav11')].map(e=>[e.getBoundingClientRect().top+scrollY,e.getBoundingClientRect().height,getComputedStyle(e).fontSize])")
     original_header=header()
