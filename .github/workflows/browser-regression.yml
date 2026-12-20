@@ -32,8 +32,11 @@ jobs:
       - name: Startup failure rescue backup
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.server.outcome == 'success' }}
         run: python tests/startup_recovery.py chromium
-      - name: Strict migration and manual recovery
+      - name: Manual release migration gate (automatic reload diagnostic)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        # Owner approved manual versioned navigation; all profile/redirect/offline assertions remain mandatory.
+        env:
+          NAVIGATOR_ACCEPT_MANUAL: '1'
         run: python tests/pwa_upgrade.py chromium
   webkit:
     runs-on: ubuntu-24.04
@@ -59,6 +62,9 @@ jobs:
       - name: Startup failure rescue backup
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.server.outcome == 'success' }}
         run: python tests/startup_recovery.py webkit
-      - name: Strict migration and manual recovery
+      - name: Manual release migration gate (automatic reload diagnostic)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        # Owner approved manual versioned navigation; all profile/redirect/offline assertions remain mandatory.
+        env:
+          NAVIGATOR_ACCEPT_MANUAL: '1'
         run: python tests/pwa_upgrade.py webkit

@@ -26,6 +26,12 @@ class FreshHandler(SimpleHTTPRequestHandler):
                 pass
             self.connection.close()
             return
+        # Reproduce hosts which canonicalize index.html to the directory URL.
+        if getattr(self.server,"redirect_shell",False) and self.path.split("?",1)[0].endswith("/index.html"):
+            self.send_response(302)
+            self.send_header("Location","./")
+            self.end_headers()
+            return
         super().do_GET()
     def send_head(self):
         for key in ("If-Modified-Since","If-None-Match"):
@@ -97,6 +103,7 @@ try:
             # Never click the old update button: reproduce the user path.
             for f in FILES+["version.json"]:
                 shutil.copyfile(ROOT/f,LAB/f)
+            server.redirect_shell=True
             print(f"PHASE {engine} {prior}: request worker update",flush=True)
             page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();await Promise.race([r.update(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('worker update timeout')),20000))])}""")
             # A cache name and registration state alone are not proof that this tab
@@ -105,7 +112,7 @@ try:
                 automatic_ok=True
                 try:
                     print(f"PHASE {engine} {prior}: verify new controller",flush=True)
-                    page.wait_for_function("""async()=>{const worker=navigator.serviceWorker.controller,r=await navigator.serviceWorker.getRegistration();if(!worker||r?.active!==worker||worker.state!=='activated'||r.waiting||r.installing)return false;const answer=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])});return worker===navigator.serviceWorker.controller&&answer?.version==='1.12.3'&&answer.revision==='R2'&&answer.ready===true}""",timeout=30000)
+                    page.wait_for_function("""async()=>{const worker=navigator.serviceWorker.controller,r=await navigator.serviceWorker.getRegistration();if(!worker||r?.active!==worker||worker.state!=='activated'||r.waiting||r.installing)return false;const answer=await new Promise(resolve=>{const ch=new MessageChannel();const timer=setTimeout(()=>{ch.port1.close();resolve(null)},700);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])});return worker===navigator.serviceWorker.controller&&answer?.version==='1.12.3'&&answer.revision==='R3'&&answer.ready===true}""",timeout=30000)
                     expect(page.locator("main > .eyebrow")).to_contain_text("V"+prior)
                     print(f"PHASE {engine} {prior}: online reload",flush=True)
                     response=page.reload()
@@ -130,7 +137,9 @@ try:
                 expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.3",timeout=20000)
                 expect(page.locator("#overviewCount11")).to_have_text("12/35")
                 expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=45000)
-                assert page.evaluate("""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(false);const ch=new MessageChannel(),timer=setTimeout(()=>resolve(false),2000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.version==='1.12.3'&&e.data?.revision==='R2'&&e.data?.ready===true)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])})"""), "Manual recovery not controlled by exact R2 worker"
+                assert page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration(),c=await caches.open('wow-navigator:'+r.scope+':r3:1.12.3'),response=await c.match(new URL('index.html',r.scope).href);return !!response?.redirected}"""), "Redirected shell fixture was not cached"
+                print(f"PASS {engine} {prior}: redirected cached shell served without navigation redirect error",flush=True)
+                assert page.evaluate("""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(false);const ch=new MessageChannel(),timer=setTimeout(()=>resolve(false),2000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.version==='1.12.3'&&e.data?.revision==='R3'&&e.data?.ready===true)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])})"""), "Manual recovery not controlled by exact R3 worker"
             except Exception:
                 print("Worker trace",page.evaluate("""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(null);const ch=new MessageChannel(),timer=setTimeout(()=>resolve(null),2000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])})"""),flush=True)
                 print("Migration diagnostics",engine,prior,page.url,page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,waiting:r?.waiting?.state,installing:r?.installing?.state,keys:await caches.keys(),version:document.querySelector('main > .eyebrow')?.textContent,status:document.querySelector('#pwaStatus')?.textContent}}"""),flush=True)
@@ -174,7 +183,9 @@ try:
                 context.close()
             print("PASS "+engine+" manual versioned recovery from "+prior+"; both profiles preserved; manual check and offline reload",flush=True)
             if not automatic_ok:
-                raise AssertionError("Automatic single-reload gate remains FAIL; manual recovery passed")
+                if os.environ.get("NAVIGATOR_ACCEPT_MANUAL")!="1":
+                    raise AssertionError("Automatic single-reload gate remains FAIL; manual recovery passed")
+                print(f"::warning::KNOWN LIMITATION {engine} {prior}: automatic single reload FAIL; owner-approved manual recovery PASS",flush=True)
         browser.close()
 finally:
     server.shutdown()

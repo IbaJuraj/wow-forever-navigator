@@ -1,7 +1,7 @@
 const VERSION='1.12.3';
 const RECOVERY_BRIDGE=true; // One-time recovery; future releases set false.
 const PREFIX='wow-navigator:'+self.registration.scope+':';
-const CACHE=PREFIX+'r2:'+VERSION;
+const CACHE=PREFIX+'r3:'+VERSION;
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 let lastNavigation=null;
 const home=new URL('./index.html',self.registration.scope).href;
@@ -18,13 +18,23 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.cl
 self.addEventListener('message',event=>{
  if(event.data?.type==='CLAIM_IF_READY'){event.waitUntil((async()=>{let claimed=false;try{if(await complete()){await self.clients.claim();claimed=true}}catch{}event.ports[0]?.postMessage({claimed});})());return;}
  if(event.data?.type==='ACTIVATE'){event.waitUntil(self.skipWaiting());return;}
- if(event.data?.type==='NAVIGATOR_STATUS'&&event.ports[0])event.waitUntil((async()=>{let ready=false;try{ready=await complete()}catch{}event.ports[0].postMessage({version:VERSION,ready,scope:self.registration.scope,revision:'R2',lastNavigation});})());
+ if(event.data?.type==='NAVIGATOR_STATUS'&&event.ports[0])event.waitUntil((async()=>{let ready=false;try{ready=await complete()}catch{}event.ports[0].postMessage({version:VERSION,ready,scope:self.registration.scope,revision:'R3',lastNavigation});})());
 });
+// Safari rejects a redirected Response returned to a navigation request.
+// Only rebuild a verified version-matched document; do not launder a login/error redirect.
+async function navigationShell(response){
+ if(!response.redirected)return response;
+ const headers=new Headers(response.headers);
+ for(const name of ['Content-Encoding','Content-Length','Transfer-Encoding','Location','Content-Range'])headers.delete(name);
+ headers.set('Content-Type','text/html; charset=utf-8');
+ headers.set('Cache-Control','no-store');
+ return new Response(await response.arrayBuffer(),{status:200,headers});
+}
 async function navigation(request){
  const cache=await caches.open(CACHE);
  // Always prefer this worker's complete, verified shell. Do not mix future HTML with the current worker.
- const local=await cache.match(home);if(local&&await validShell(local)){lastNavigation={url:request.url,source:'verified-cache'};return local;}
- try{const response=await fetch(new Request(request,{cache:'reload'}));if(await validShell(response)){lastNavigation={url:request.url,source:'verified-network'};return response;}}catch{}
+ const local=await cache.match(home);if(local&&await validShell(local)){lastNavigation={url:request.url,source:'verified-cache'};return navigationShell(local);}
+ try{const response=await fetch(new Request(request,{cache:'reload'}));if(await validShell(response)){lastNavigation={url:request.url,source:'verified-network'};return navigationShell(response);}}catch{}
  return new Response('WoW Navigator: offline shell unavailable. Reconnect and reload.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
 }
 self.addEventListener('fetch',event=>{const r=event.request,u=new URL(r.url),scope=new URL(self.registration.scope);if(r.method!=='GET'||u.origin!==scope.origin||!u.pathname.startsWith(scope.pathname))return;
