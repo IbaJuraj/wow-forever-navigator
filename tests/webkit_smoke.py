@@ -42,6 +42,13 @@ with sync_playwright() as pw:
     assert page.locator("#speed option[value=mount60]").evaluate("e=>e.disabled")
     page.locator('[data-view="fp"]').click()
     expect(page.locator(".map-marker11")).to_have_count(17)
+    expect(page.locator(".mapLand11 .land124")).to_have_count(1)
+    page.locator('[data-map-continent123="kal"]').click()
+    expect(page.locator(".map-marker11")).to_have_count(18)
+    expect(page.locator(".mapLand11 .land124")).to_have_count(1)
+    for id,name in {"SE":"Summit of Eternity","TF":"Tainted Foothills","FE":"Feathermoon Stronghold","TL":"Thalanaar"}.items():
+        expect(page.locator(f'[data-point="{id}"] .geoLabel11')).to_have_text(name)
+    page.locator('[data-map-continent123="ek"]').click()
     assert page.locator("#mapScroll11").evaluate("e=>e.scrollHeight<=e.clientHeight+1")
     page.locator('[data-filter12="known"]').click()
     expect(page.locator(".map-marker11")).to_have_count(2)
@@ -50,7 +57,7 @@ with sync_playwright() as pw:
     expect(page.locator("#checkUpdate15")).to_be_visible()
     page.locator("#checkUpdate15").click()
     try:
-        expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.3",timeout=25000)
+        expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.4",timeout=25000)
     except Exception:
         print("WebKit manual update diagnostics",page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {online:navigator.onLine,controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,installing:r?.installing?.state,waiting:r?.waiting?.state,keys:await caches.keys()}}"""),flush=True)
         raise

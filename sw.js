@@ -1,4 +1,4 @@
-const VERSION='1.12.3';
+const VERSION='1.12.4';
 const RECOVERY_BRIDGE=true; // One-time recovery; future releases set false.
 const PREFIX='wow-navigator:'+self.registration.scope+':';
 const CACHE=PREFIX+'r3:'+VERSION;
