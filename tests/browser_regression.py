@@ -70,7 +70,7 @@ with sync_playwright() as pw:
     for key in ("ek","kal"):
         page.locator(f'[data-map-continent123="{key}"]').click()
         expect(page.locator(".mapLand11 .land124")).to_have_count(1)
-        off=page.evaluate("""key=>{const p=document.querySelector('.land124');return [...document.querySelectorAll('.map-marker11')].map(b=>b.dataset.point).filter(id=>{const [x,y]=plotPosition11(id,key);return !p.isPointInFill(new DOMPoint(x,y))})}""",key)
+        off=page.evaluate("""key=>{const p=document.querySelector('.land124');return [...document.querySelectorAll('.map-marker11')].map(b=>b.dataset.point).filter(id=>{const [x,y]=plotPosition11(id,key);const point=p.ownerSVGElement.createSVGPoint();point.x=x;point.y=y;return !p.isPointInFill(point)})}""",key)
         assert not off,(key,off)
         expect(page.locator(".map-marker11")).to_have_count(17 if key=="ek" else 18)
         if key=="kal":
