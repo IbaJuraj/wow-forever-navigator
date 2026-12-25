@@ -1,4 +1,4 @@
-const VERSION='1.12.5';
+const VERSION='1.13.0';
 const RECOVERY_BRIDGE=true; // Activate immediately; open pages then switch themselves once.
 const PREFIX='wow-navigator:'+self.registration.scope+':';
 const CACHE=PREFIX+'r3:'+VERSION;
