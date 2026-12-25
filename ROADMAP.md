@@ -202,3 +202,7 @@ Owner screenshots: V1.12.5, offline ready, profile (level 35) and 12/35 points p
 - "Kam teraz" suggests up to three undiscovered points from a chosen place, always including one exactly in range when reachable; Shen'dralas appears for levels 35-45. The chosen place is stored as `here` in the profile (backup format unchanged).
 - Unverified: walking from Tainted Foothills to Summit of Eternity (sources disagree); estimated times need in-game checks.
 - WebKit first-visit race (active worker, uncontrolled page): the page now reconnects itself with one reload per session. Found by CI, older than 1.13.0.
+
+### 1.13.0 — simplified screens and names (owner request 2026-12-25)
+- Every action and figure lives in one place. Removed: shortcut buttons repeating the tabs, second dungeon and undiscovered lists, point-name index under the map (Zoznam covers it), marker numbers, repeated counters, second backup panel, repeated version lines. Alternatives slower than 2x + 10 min are not offered.
+- One name per point on every screen (map labels now use the flight point name, zone in the detail). Checked against classicwowforever.com flight list and the Wowhead dungeon overview: City of Dalaran moved to Alterac Mountains, The Deadmines, Stormwind in Elwynn Forest, Stormwind Harbor. Abbreviations (SW, IF, RFK, BFD...) remain searchable. Slovak term is "letecký bod".

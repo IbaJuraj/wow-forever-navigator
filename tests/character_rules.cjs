@@ -26,7 +26,7 @@ for(const kind of new Set(m.edges.map(e=>e.kind))){
   const edge=m.edges.find(e=>e.kind===kind);
   assert.ok(labels[kind], 'Missing summary label '+kind);
   const html=m.renderPaths([{path:[{...edge,total:edge.ride,wait:0}],time:edge.ride}],edge.a,edge.b,{speed:'foot',routePref:'fast'});
-  assert.ok(html.includes('Doprava: 1× '+labels[kind]+'</p>'),kind+' summary');
+  assert.ok(html.includes('· 1× '+labels[kind]+'</p>'),kind+' summary');
 }
 assert.equal(Object.values(m.nodes).filter(n=>n.fp).length,35);
 assert.equal(m.edges.length,312);

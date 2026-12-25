@@ -30,5 +30,14 @@ with sync_playwright() as pw:
     p.locator('[data-view="fp"]').tap();p.locator('[data-map-continent123="ek"]').tap();p.locator('[data-point="NK"]').tap(force=True);p.locator("#mapTo11").tap()
     expect(p.locator("#result .warn")).to_contain_text("výrazne nad tebou");expect(p.locator("#result .danger130").first).to_contain_text("55")
     p.locator('[data-view="settings"]').tap();p.locator("#fullBackup120 > summary").tap();p.locator("#makeFullBackup120").tap();expect(p.locator("#fullBackupStatus120")).to_have_text("Záloha pripravená.")
+    # Simple screens: no visible control repeats another one, and names match the checked game names.
+    for view in ["overview","fp","route","settings"]:
+        p.locator(f'[data-view="{view}"]').tap()
+        labels=p.evaluate("[...document.querySelectorAll('main button,main summary')].filter(e=>e.offsetParent&&!e.classList.contains('map-marker11')&&!['Trasa','×'].includes(e.textContent.trim())).map(e=>e.textContent.trim())")
+        assert len(labels)==len(set(labels)),(view,labels)
+    names=p.evaluate("Object.fromEntries(Object.values(nodes).map(n=>[n.id,n.name+'|'+n.zone]))")
+    assert names["CD"]=="City of Dalaran|Alterac Mountains" and names["DE"]=="The Deadmines|Westfall" and names["SW"]=="Stormwind|Elwynn Forest" and names["SWH"]=="Stormwind Harbor|Elwynn Forest"
+    assert not any("(" in v for v in names.values()),names
+    p.locator('[data-view="route"]').tap();p.locator("input[name=mode][value=dungeon]").check(force=True);p.locator("#to").fill("RFK");expect(p.locator("#toSuggestions button").first).to_contain_text("Razorfen Kraul");p.keyboard.press("Escape")
     assert not errors,errors
     print("PASS compact map, visible detail, filter reset, backup reminder, profile switch in settings");b.close()
