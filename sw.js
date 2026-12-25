@@ -1,5 +1,5 @@
-const VERSION='1.12.4';
-const RECOVERY_BRIDGE=true; // One-time recovery; future releases set false.
+const VERSION='1.12.5';
+const RECOVERY_BRIDGE=true; // Activate immediately; open pages then switch themselves once.
 const PREFIX='wow-navigator:'+self.registration.scope+':';
 const CACHE=PREFIX+'r3:'+VERSION;
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
@@ -14,7 +14,15 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  catch(e){await caches.delete(CACHE);throw e;}
  if(RECOVERY_BRIDGE)await self.skipWaiting();
 })()));
-self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);})()));
+// Pages up to 1.12.4 cannot finish an update themselves. Move those open tabs once, after activation.
+// Newer pages do it on their own (finishUpdate125), so this bridge is skipped for them.
+const needsBridge=key=>{const m=/(\d+)\.(\d+)\.(\d+)$/.exec(key);return !!m&&(+m[1]-1||+m[2]-12||+m[3]-5)<0};
+async function bridgeOldPages(){
+ for(let i=0;i<40&&self.registration.active?.state!=='activated';i++)await new Promise(r=>setTimeout(r,50));
+ await new Promise(r=>setTimeout(r,300));
+ for(const client of await self.clients.matchAll({type:'window'})){const u=new URL(client.url);u.searchParams.set('v',VERSION);try{await client.navigate(u.href)}catch{}}
+}
+self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();let bridge=false;for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE){bridge=bridge||needsBridge(key);await caches.delete(key)}if(bridge)bridgeOldPages();})()));
 self.addEventListener('message',event=>{
  if(event.data?.type==='CLAIM_IF_READY'){event.waitUntil((async()=>{let claimed=false;try{if(await complete()){await self.clients.claim();claimed=true}}catch{}event.ports[0]?.postMessage({claimed});})());return;}
  if(event.data?.type==='ACTIVATE'){event.waitUntil(self.skipWaiting());return;}

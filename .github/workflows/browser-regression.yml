@@ -8,7 +8,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,18 +29,19 @@ jobs:
           exit 1
       - name: Run local mobile browser test
         run: python tests/browser_regression.py
+      - name: Fewest-transfer routing against brute force
+        run: python tests/routing_simple.py
+      - name: Compact map, detail visibility and backup reminder
+        run: python tests/mobile_ux.py
       - name: Startup failure rescue backup
         if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.server.outcome == 'success' }}
         run: python tests/startup_recovery.py chromium
-      - name: Manual release migration gate (automatic reload diagnostic)
+      - name: Automatic update migration gate (strict)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        # Owner approved manual versioned navigation; all profile/redirect/offline assertions remain mandatory.
-        env:
-          NAVIGATOR_ACCEPT_MANUAL: '1'
         run: python tests/pwa_upgrade.py chromium
   webkit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
