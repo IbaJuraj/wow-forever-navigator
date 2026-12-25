@@ -12,7 +12,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 FILES=["index.html","sw.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"]
-BASES=[("1.11.3","9d4157247fb7c1369b74ef751569a5d5b54e8a62"),("1.11.4","088155835134310fc2384470cdd7d2917e543ecc"),("1.12.0","26b7b9ec4bab4c923739055758c1452f03810583"),("1.12.1","b1623efc4487e395610315a28426c6661afb4ac3"),("1.12.2","3f9de075556be295ae4cdb7907d27702b004d428"),("1.12.3","050108d0066dd591842588e3803f7983f6fcb873"),("1.12.4","90f9a050abebdbb6c551bf55c58ded0a5ec57b42")]
+BASES=[("1.11.3","9d4157247fb7c1369b74ef751569a5d5b54e8a62"),("1.11.4","088155835134310fc2384470cdd7d2917e543ecc"),("1.12.0","26b7b9ec4bab4c923739055758c1452f03810583"),("1.12.1","b1623efc4487e395610315a28426c6661afb4ac3"),("1.12.2","3f9de075556be295ae4cdb7907d27702b004d428"),("1.12.3","050108d0066dd591842588e3803f7983f6fcb873"),("1.12.4","90f9a050abebdbb6c551bf55c58ded0a5ec57b42"),("1.12.5","f7ec9714b9790aae4dcbec62016fa82fbca39a16")]
 KEY="wowForeverRoutesV17"
 KNOWN=["SW","IF","LA","DS","SH","BB","MH","TE","RP","SS","CC","FK"]
 # Avoid HTTP 304 caused by replacing files within the same timestamp second.
@@ -111,7 +111,7 @@ try:
             try:
                 automatic_ok=True
                 try:
-                    expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.5",timeout=30000)
+                    expect(page.locator("main > .eyebrow")).to_contain_text("V1.13.0",timeout=30000)
                     expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
                     expect(page.locator("#overviewCount11")).to_have_text("12/35")
                     # No reload loop after the switch.
@@ -130,14 +130,14 @@ try:
                 page=context.new_page()
                 page.set_default_timeout(20000)
                 page.set_default_navigation_timeout(20000)
-                response=page.goto(origin+"/"+LAB.name+"/?v=1.12.5")
+                response=page.goto(origin+"/"+LAB.name+"/?v=1.13.0")
                 print("Manual navigation response",response.url if response else None,response.from_service_worker if response else None,flush=True)
-                expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.5",timeout=20000)
+                expect(page.locator("main > .eyebrow")).to_contain_text("V1.13.0",timeout=20000)
                 expect(page.locator("#overviewCount11")).to_have_text("12/35")
                 expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=45000)
-                assert page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration(),c=await caches.open('wow-navigator:'+r.scope+':r3:1.12.5'),response=await c.match(new URL('index.html',r.scope).href);return !!response?.redirected}"""), "Redirected shell fixture was not cached"
+                assert page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration(),c=await caches.open('wow-navigator:'+r.scope+':r3:1.13.0'),response=await c.match(new URL('index.html',r.scope).href);return !!response?.redirected}"""), "Redirected shell fixture was not cached"
                 print(f"PASS {engine} {prior}: redirected cached shell served without navigation redirect error",flush=True)
-                assert page.evaluate("""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(false);const ch=new MessageChannel(),timer=setTimeout(()=>resolve(false),2000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.version==='1.12.5'&&e.data?.revision==='R3'&&e.data?.ready===true)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])})"""), "Manual recovery not controlled by exact R3 worker"
+                assert page.evaluate("""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(false);const ch=new MessageChannel(),timer=setTimeout(()=>resolve(false),2000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.version==='1.13.0'&&e.data?.revision==='R3'&&e.data?.ready===true)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])})"""), "Manual recovery not controlled by exact R3 worker"
             except Exception:
                 print("Worker trace",page.evaluate("""async()=>await new Promise(resolve=>{const worker=navigator.serviceWorker.controller;if(!worker)return resolve(null);const ch=new MessageChannel(),timer=setTimeout(()=>resolve(null),2000);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data)};worker.postMessage({type:'NAVIGATOR_STATUS'},[ch.port2])})"""),flush=True)
                 print("Migration diagnostics",engine,prior,page.url,page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,waiting:r?.waiting?.state,installing:r?.installing?.state,keys:await caches.keys(),version:document.querySelector('main > .eyebrow')?.textContent,status:document.querySelector('#pwaStatus')?.textContent}}"""),flush=True)
@@ -148,7 +148,7 @@ try:
             assert page.evaluate("(k)=>JSON.parse(localStorage.getItem(k+':second')).known",KEY)==["IF"]
             page.locator('[data-view="settings"]').click()
             page.locator("#checkUpdate15").click()
-            expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.5",timeout=25000)
+            expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.13.0",timeout=25000)
             print(f"PHASE {engine} {prior}: origin outage",flush=True)
             # Chromium emulation was proven. WebKit 18.4 returned an internal
             # navigation error with set_offline(True); test actual origin loss
@@ -161,7 +161,7 @@ try:
                 assert page.evaluate("""async()=>{try{await fetch('./version.json?offline-proof='+Date.now(),{cache:'no-store'});return false}catch{return true}}"""), "Origin unexpectedly reachable"
                 print(f"PHASE {engine} {prior}: offline reload",flush=True)
                 page.reload()
-                expect(page.locator("main > .eyebrow")).to_contain_text("V1.12.5")
+                expect(page.locator("main > .eyebrow")).to_contain_text("V1.13.0")
                 expect(page.locator("#overviewCount11")).to_have_text("12/35")
                 expect(page.locator("#pwaStatus")).to_contain_text("Offline režim pripravený",timeout=25000)
                 assert set(page.evaluate("(k)=>JSON.parse(localStorage.getItem(k)).known",KEY))==set(KNOWN)
