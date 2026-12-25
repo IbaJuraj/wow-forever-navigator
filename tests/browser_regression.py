@@ -279,8 +279,10 @@ with sync_playwright() as pw:
         localStorage.setItem('wowNavigatorActiveProfile11','original');
     }""",[ORIGINAL,SECOND])
     bp.reload()
-    expect(bp.locator("#levelGuideHint121")).to_contain_text("Level 35")
+    expect(bp.locator("#next130")).to_be_visible()
     bp.locator("#dungeonCatalog122 summary").click()
+    expect(bp.locator("#dungeonFilter122")).to_have_value("range")
+    bp.locator("#dungeonFilter122").select_option("all")
     expect(bp.locator("#dungeonCount122")).to_have_text("34/34 dungeonov")
     bp.locator("#dungeonFilter122").select_option("routes")
     expect(bp.locator("#dungeonCatalogRows122 button")).to_have_count(9)
