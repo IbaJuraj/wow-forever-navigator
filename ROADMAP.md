@@ -201,3 +201,4 @@ Owner screenshots: V1.12.5, offline ready, profile (level 35) and 12/35 points p
 - Planner first avoids legs five or more levels above the character; if nothing else exists it uses them with a warning.
 - "Kam teraz" suggests up to three undiscovered points from a chosen place, always including one exactly in range when reachable; Shen'dralas appears for levels 35-45. The chosen place is stored as `here` in the profile (backup format unchanged).
 - Unverified: walking from Tainted Foothills to Summit of Eternity (sources disagree); estimated times need in-game checks.
+- WebKit first-visit race (active worker, uncontrolled page): the page now reconnects itself with one reload per session. Found by CI, older than 1.13.0.

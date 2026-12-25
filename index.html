@@ -375,7 +375,8 @@ html{scroll-padding-top:calc(68px + env(safe-area-inset-top,0px))}
 #backupHint125{border:1px solid var(--gold);border-radius:10px;padding:8px 10px;margin:10px 0}
 #backupHint125 p{margin:0 0 6px;font-size:14px}
 /* 1.13.0 */
-@media(display-mode:browser){#mapDetail11{scroll-margin-bottom:112px}}
+#mapDetail11{scroll-margin-bottom:112px}
+@media(display-mode:standalone){#mapDetail11{scroll-margin-bottom:calc(16px + env(safe-area-inset-bottom,0px))}}
 .danger130{color:#f0b0aa;font-size:13px;font-weight:600}
 #next130{border:1px solid var(--gold);border-radius:10px;padding:8px 10px;margin:12px 0}
 #next130 h3{margin:0 0 6px;color:var(--gold)}
@@ -980,6 +981,12 @@ function finishUpdate125(version){if(activating||document.body.dataset.view12===
  try{if(sessionStorage.getItem('wowNavigatorAutoUpdate125')===version)return false;sessionStorage.setItem('wowNavigatorAutoUpdate125',version);sessionStorage.setItem('wowNavigatorView125',document.body.dataset.view12||'overview')}catch{return false}
  navigateVersion124(version);return true}
 try{const u=new URL(location.href);if(u.searchParams.has('v')||u.searchParams.has('refresh')){u.searchParams.delete('v');u.searchParams.delete('refresh');history.replaceState(history.state,'',u.href)}}catch{}
+// WebKit can leave the very first page without a controller although the worker is ready and was asked
+// to claim it. One quiet reload per session connects it; never while the user is filling something in.
+let orphanPolls=0;
+function connectOrphan130(){if(navigator.serviceWorker.controller||activeReadyVersion!==VERSION){orphanPolls=0;return false}if(++orphanPolls<4)return false;const el=document.activeElement;if(document.body.dataset.view12==='character'||el&&/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))return false;
+ try{if(sessionStorage.getItem('wowNavigatorConnect130')===VERSION)return false;sessionStorage.setItem('wowNavigatorConnect130',VERSION);sessionStorage.setItem('wowNavigatorView125',document.body.dataset.view12||'overview')}catch{return false}
+ location.reload();return true}
 function workerStatus(worker){return new Promise(resolve=>{if(!worker){resolve(null);return}const channel=new MessageChannel();let timer;const finish=value=>{clearTimeout(timer);channel.port1.close();resolve(value)};timer=setTimeout(()=>finish(null),1800);channel.port1.onmessage=e=>finish(e.data);try{worker.postMessage({type:'NAVIGATOR_STATUS'},[channel.port2])}catch{finish(null)}})}
 const matchingScope=info=>info?.scope===new URL('./',location.href).href;
 function claimReady(worker){return new Promise(resolve=>{const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();resolve(false)},1800);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data?.claimed===true)};try{worker.postMessage({type:'CLAIM_IF_READY'},[ch.port2])}catch{clearTimeout(timer);ch.port1.close();resolve(false)}})}
@@ -992,6 +999,7 @@ function showReady(){if(readinessPromise)return readinessPromise;readinessPromis
   worker=navigator.serviceWorker.controller;info=await workerStatus(worker);
  }
  if(worker!==navigator.serviceWorker.controller)return false;
+ if(!worker&&document.body.classList.contains('js-ready')&&connectOrphan130())return false;
  controllerVersion=info?.version||null;
  if(document.body.classList.contains('js-ready')&&info?.ready&&matchingScope(info)&&finishUpdate125(info.version))return false;
  const valid=document.body.classList.contains('js-ready')&&worker?.state==='activated'&&info?.ready===true&&info.version===VERSION&&matchingScope(info);
