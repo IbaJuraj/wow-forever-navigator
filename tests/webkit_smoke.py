@@ -23,7 +23,7 @@ with sync_playwright() as pw:
     except Exception:
         print("WebKit readiness diagnostics",page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,installing:r?.installing?.state,keys:await caches.keys(),url:location.href,version:document.querySelector("main > .eyebrow")?.textContent,status:document.querySelector("#pwaStatus")?.textContent}}"""),flush=True)
         raise
-    header=lambda:page.evaluate("()=>[...document.querySelectorAll('main > .eyebrow,main > h1,#pwaStatus,#profile11,#nav11')].map(e=>[e.getBoundingClientRect().top+scrollY,e.getBoundingClientRect().height,getComputedStyle(e).fontSize])")
+    header=lambda:page.evaluate("()=>[...document.querySelectorAll('main > .eyebrow,main > h1,#pwaStatus,#nav11')].map(e=>[e.getBoundingClientRect().top+scrollY,e.getBoundingClientRect().height,getComputedStyle(e).fontSize])")
     original_header=header()
     for view in ["fp","route","settings","overview"]:
         page.locator('[data-view="'+view+'"]').click()
@@ -35,9 +35,11 @@ with sync_playwright() as pw:
     expect(page.locator(".map-marker11")).to_have_count(2)
     page.locator('[data-map-continent123="kal"]').click()
     expect(page.locator(".map-marker11")).to_have_count(1)
-    page.locator("#levelFilter121").select_option("all")
-    page.locator('[data-filter12="all"]').click()
-    page.locator("#continent11").select_option("ek")
+    expect(page.locator("#mapFilterLabel125")).to_contain_text("neobjavené")
+    page.locator("#mapFilterReset125").click()
+    expect(page.locator("#mapFilterReset125")).to_be_hidden()
+    page.locator("#mapFilters125 > summary").click()
+    page.locator('[data-map-continent123="ek"]').click()
     page.locator('[data-view="route"]').click()
     assert page.locator("#speed option[value=mount60]").evaluate("e=>e.disabled")
     page.locator('[data-view="fp"]').click()
@@ -57,7 +59,7 @@ with sync_playwright() as pw:
     expect(page.locator("#checkUpdate15")).to_be_visible()
     page.locator("#checkUpdate15").click()
     try:
-        expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.4",timeout=25000)
+        expect(page.locator("#updateStatus15")).to_contain_text("Máš aktuálnu verziu 1.12.5",timeout=25000)
     except Exception:
         print("WebKit manual update diagnostics",page.evaluate("""async()=>{const r=await navigator.serviceWorker.getRegistration();return {online:navigator.onLine,controller:navigator.serviceWorker.controller?.state,active:r?.active?.state,installing:r?.installing?.state,waiting:r?.waiting?.state,keys:await caches.keys()}}"""),flush=True)
         raise

@@ -1,4 +1,4 @@
-# WoW Forever Navigator 1.12.4
+# WoW Forever Navigator 1.12.5
 
 Alliance PWA with 35 flight points, estimated travel routes, a level guide, 34 dungeon/wing entries (8 routed), compact schematic map and locally stored private map images. Existing profiles and flight-point keys remain compatible. Full profile backup and boot-failure rescue export are available; no player data is sent to a server. The map backdrop is an original approximate continent outline; game artwork is not bundled.
 

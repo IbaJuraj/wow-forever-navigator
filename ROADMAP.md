@@ -181,3 +181,14 @@ Owner requested a visible landmass (IMG_2825), superseding the earlier "no outli
 
 ### 1.12.4 — consolidated release review (2026-12-24)
 Owner approved adopting the supplied Claude 1.12.4 source and publication after CI. Preserve original approximate contour geometry and 35 node positions, 272 directed edges, both profile keys and private map storage. Distinguish the two Mount Hyjal and two Feralas markers by flight-master location name; retain zone names in details and filters. Include portal + foot in transport summary, and assert all existing transport types, 35 nodes and 272 edges. Extend both browser checks of map labels and retain old-version migration tests including actual 1.12.3 release. Automatic single-reload migration remains a known limitation; previously approved manual fresh-tab recovery remains the mandatory release gate. Physical Safari verification follows publication.
+
+### 1.12.5 — stability, honest routing, compact map (2026-12-25)
+- Update: root cause of the "single reload" failure is a race. A reload issued right after the new worker takes over can be answered once more with the previous shell; the next one is correct. Open tabs now finish the switch themselves, once per version, never while a character form is open. A one-time worker bridge moves tabs of 1.12.4 and older. Header button stays as fallback. The Chromium gate is strict and uses ten-minute HTTP caching like GitHub Pages; WebKit stays diagnostic until its first CI run, physical iPhone unconfirmed.
+- Routing: fewest transfers is an exact search limited to 1.5x or +10 min of the fastest route. Excavation Site: Wetlands is a routed endpoint (9/34). 272 edges and 35 points unchanged.
+- UI: folded filters, single continent switch, detail directly below the map, profile switch in Settings.
+- Data: storage persistence request, backup reminder stored under wowNavigatorBackupInfo125; profile keys and backup format unchanged.
+
+### Agreed order from here
+1. 1.13.0: walking access to undiscovered flight points (13 of 23 unreachable for the level 35 test profile; Astranaar to Auberdine detours via Booty Bay), Shen'dralas, "Kam teraz" card.
+2. 1.14.0: more dungeon routes, raids.
+3. Later: talents, professions, rotations.
