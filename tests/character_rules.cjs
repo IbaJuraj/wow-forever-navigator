@@ -26,10 +26,10 @@ for(const kind of new Set(m.edges.map(e=>e.kind))){
   const edge=m.edges.find(e=>e.kind===kind);
   assert.ok(labels[kind], 'Missing summary label '+kind);
   const html=m.renderPaths([{path:[{...edge,total:edge.ride,wait:0}],time:edge.ride}],edge.a,edge.b,{speed:'foot',routePref:'fast'});
-  assert.ok(html.includes('Doprava: 1× '+labels[kind]+'</p>'),kind+' summary');
+  assert.ok(html.includes('· 1× '+labels[kind]+'</p>'),kind+' summary');
 }
 assert.equal(Object.values(m.nodes).filter(n=>n.fp).length,35);
-assert.equal(m.edges.length,272);
+assert.equal(m.edges.length,312);
 for(const [id,name] of Object.entries({SE:'Summit of Eternity',TF:'Tainted Foothills',FE:'Feathermoon Stronghold',TL:'Thalanaar'}))assert.equal(m.mapLabel124(m.nodes[id]),name);
 assert.equal(m.mapLabel124(m.nodes.SW),'Stormwind');
-console.log('PASS map label disambiguation, 35 flight points, 272 edges and all transport summary types');
+console.log('PASS map label disambiguation, 35 flight points, 312 edges and all transport summary types');
