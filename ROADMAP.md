@@ -190,7 +190,7 @@ Owner approved adopting the supplied Claude 1.12.4 source and publication after 
 
 ### Agreed order from here
 1. 1.13.0: walking access to undiscovered flight points (13 of 23 unreachable for the level 35 test profile; Astranaar to Auberdine detours via Booty Bay), Shen'dralas, "Kam teraz" card.
-2. 1.14.0: more dungeon routes, raids.
+2. 1.14.0: discovery trip (several undiscovered points in one route), mount reminder at level 40, more dungeon routes, raids.
 3. Later: talents, professions, rotations.
 
 ### 1.12.5 — accepted on physical iPhone (2026-12-25)
@@ -205,4 +205,7 @@ Owner screenshots: V1.12.5, offline ready, profile (level 35) and 12/35 points p
 
 ### 1.13.0 — simplified screens and names (owner request 2026-12-25)
 - Every action and figure lives in one place. Removed: shortcut buttons repeating the tabs, second dungeon and undiscovered lists, point-name index under the map (Zoznam covers it), marker numbers, repeated counters, second backup panel, repeated version lines. Alternatives slower than 2x + 10 min are not offered.
+- Extended by owner request (2027-01-01): three tabs (planner merged into Mapa), zone levels on map labels, in the list and as "Oblasti pre level N" on Prehľad, one location used everywhere ("Som tu, objavené", "Som v cieli"), Level +1, offline status shown only when something fails.
+- Map plot is 3:4 and uses a new window so both continents keep real proportions; coastlines are our own simplified drawing. Private maps stay stored in the 1.12.5 window and are converted on display.
+- Zone ranges: 60.tools beta client table; Shen'dralas and Mount Hyjal from community guides. Moonglade has no range.
 - One name per point on every screen (map labels now use the flight point name, zone in the detail). Checked against classicwowforever.com flight list and the Wowhead dungeon overview: City of Dalaran moved to Alterac Mountains, The Deadmines, Stormwind in Elwynn Forest, Stormwind Harbor. Abbreviations (SW, IF, RFK, BFD...) remain searchable. Slovak term is "letecký bod".

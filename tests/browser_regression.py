@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     page.locator("#mapMode11").click()
     expect(page.locator(".map-marker11")).to_have_count(17)
     coords120=page.locator(".map-marker11").evaluate_all("(es)=>Object.fromEntries(es.map(e=>[e.dataset.point,parseFloat(e.style.top)]))")
-    names=[p for p in page.locator(".map-marker11").evaluate_all("(es)=>es.map(e=>[nodes[e.dataset.point].name,e.querySelector('.geoLabel11').textContent])") if p[0]!=p[1]]
+    names=[p for p in page.locator(".map-marker11").evaluate_all("(es)=>es.map(e=>[nodes[e.dataset.point].name,e.querySelector('.geoLabel11').firstChild.textContent])") if p[0]!=p[1]]
     assert not names,names
     page.locator("#listMode11").click()
     for order120,reverse120 in [("south",True),("north",False)]:
@@ -84,7 +84,7 @@ with sync_playwright() as pw:
         expect(page.locator(".map-marker11")).to_have_count(17 if key=="ek" else 18)
         if key=="kal":
             for id,name in {"SE":"Summit of Eternity","TF":"Tainted Foothills","FE":"Feathermoon Stronghold","TL":"Thalanaar"}.items():
-                expect(page.locator(f'[data-point="{id}"] .geoLabel11')).to_have_text(name)
+                expect(page.locator(f'[data-point="{id}"] .geoLabel11')).to_contain_text(name)
     page.locator('[data-map-continent123="ek"]').click()
     assert page.locator("#mapScroll11").evaluate("e=>e.scrollHeight<=e.clientHeight+1")
     page.locator("#mapPlus11").click()
@@ -152,7 +152,8 @@ with sync_playwright() as pw:
     page.reload()
     expect(page.locator("#profileWarning12")).to_contain_text("Neplatná kombinácia")
     expect(page.locator("#overviewCount11")).to_have_text("12/35")
-    page.locator('[data-view="route"]').click()
+    page.locator('[data-view="fp"]').click()
+    page.locator("#planner140 > summary").click()
     expect(page.locator("#speed")).to_have_value("foot")
     assert page.locator("#speed option[value=ability]").evaluate("e=>e.disabled")
     page.locator('[data-view="overview"]').click()
@@ -163,7 +164,7 @@ with sync_playwright() as pw:
     page.locator("#characterSave12").click()
     expect(page.locator("#profileSelect11 option[value=original]")).to_have_text("Test Dwarf")
     expect(page.locator("#overviewCount11")).to_have_text("12/35")
-    page.locator('[data-view="route"]').click()
+    page.locator('[data-view="fp"]').click()
     assert page.locator("#speed option[value=mount100]").evaluate("e=>!e.disabled")
     page.locator("input[name=mode][value=dungeon]").check()
     expect(page.locator("#dungeonDirection12")).to_be_visible()
@@ -187,7 +188,7 @@ with sync_playwright() as pw:
         expect(p.locator("#subtitle")).to_have_count(0)
         expect(p.locator("#installTip")).not_to_be_visible()
         positions=[]
-        for view in ["overview","fp","route","settings","overview"]:
+        for view in ["overview","fp","settings","overview"]:
             p.locator('[data-view="'+view+'"]').click()
             assert p.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), (width,view)
             positions.append(p.evaluate("()=>Object.fromEntries(['main > .eyebrow','main > h1','#pwaStatus','#nav11'].map(sel=>{const el=document.querySelector(sel),r=el.getBoundingClientRect();return [sel,[r.top+scrollY,r.height,getComputedStyle(el).fontSize]]}))"))
@@ -244,6 +245,9 @@ with sync_playwright() as pw:
         mp.locator("#calImage11").click(position={"x":size120["width"]*x120,"y":size120["height"]*y120})
     expect(mp.locator("#calStatus11")).to_contain_text("Podklad uložený")
     expect(mp.locator(".customMap11")).to_have_count(1)
+    # The saved format uses the 1.12.5 window; the displayed image must still match the markers.
+    shift140=mp.evaluate("""a=>{const i=document.querySelector('.customMap11').getBoundingClientRect(),g=document.querySelector('.geoPlot11').getBoundingClientRect();return Object.entries(a).map(([id,[x,y]])=>{const p=plotPosition11(id,'ek');return Math.hypot(i.left+i.width*x-g.left-g.width*p[0]/100,i.top+i.height*y-g.top-g.height*p[1]/100)})}""",anchors120)
+    assert max(shift140)<4,shift140
     mp.locator('[data-map-source124="schematic"]').click()
     expect(mp.locator(".customMap11")).to_have_count(0)
     mp.locator('[data-map-source124="private"]').click()
@@ -293,8 +297,13 @@ with sync_playwright() as pw:
     bp.locator("#dungeonSearch122").fill("Gnomeregan")
     expect(bp.locator("#dungeonCount122")).to_have_text("1/34 dungeonov")
     bp.locator("#dungeonSearch122").fill("")
-    bp.locator("#levelMap121").click()
-    expect(bp.locator("#levelFilter121")).to_have_value("range")
+    expect(bp.locator('#zonesFit140 [data-zone140="Dustwallow Marsh"]')).to_have_count(0)
+    expect(bp.locator('#zonesFit140 [data-zone140="Desolace"] strong')).to_have_text("30–39")
+    bp.locator('[data-view="fp"]').click()
+    filters(bp)
+    bp.locator('[data-filter12="unknown"]').click()
+    filters(bp)
+    bp.locator("#levelFilter121").select_option("range")
     expect(bp.locator(".geoPlot11")).to_have_count(1)
     expect(bp.locator(".map-marker11")).to_have_count(2)
     expect(bp.locator(".geoPlot11")).to_have_class(__import__("re").compile("is-fit123"))
@@ -303,12 +312,14 @@ with sync_playwright() as pw:
     bp.locator('[data-map-continent123="ek"]').click()
     bp.locator('[data-view="overview"]').click()
     expect(bp.locator("#next130")).to_be_visible()
-    bp.locator('[data-view="route"]').click()
-    bp.locator("#showRouteMap120").click()
-    expect(bp.locator("#mapRoutePanel120")).to_be_visible()
+    bp.locator('[data-view="fp"]').click()
+    expect(bp.locator("#routeResult11")).to_be_hidden()
+    bp.locator("#planner140 > summary").click()
+    expect(bp.locator("#routeResult11")).to_be_visible()
     expect(bp.locator("#continent11")).to_have_value("all")
     assert bp.locator(".routeOverlay120 line").count()>=1
-    bp.locator("#hideRoute120").click()
+    bp.locator("#cancelRoute140").click()
+    expect(bp.locator("#routeResult11")).to_be_hidden()
     expect(bp.locator(".routeOverlay120")).to_have_count(0)
     bp.locator('[data-view="settings"]').click()
     bp.locator("#fullBackup120 > summary").click()
