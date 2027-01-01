@@ -57,5 +57,13 @@ with sync_playwright() as pw:
     for key in ["ek","kal"]:
         p.locator(f'[data-map-continent123="{key}"]').tap();g=p.locator(".geoPlot11").bounding_box();assert abs(g["width"]/g["height"]-.75)<.02,g
     p.locator('[data-view="overview"]').tap();p.locator("#dungeonCatalog122 > summary").tap();p.locator("#dungeonCatalogRows122 button").first.tap();expect(p.locator("#routeResult11")).to_be_visible();expect(p.locator("#arrived140")).to_be_hidden()
+    # Zone names: every zone is labelled near its place, tap opens its point, the choice survives a reload.
+    p.locator('[data-view="fp"]').tap();p.locator("#cancelRoute140").tap();p.locator('[data-names131="zones"]').tap()
+    for key,count in [("ek",23),("kal",20)]:
+        p.locator(f'[data-map-continent123="{key}"]').tap();expect(p.locator(".zoneMark131 .placed11")).to_have_count(count)
+        far=p.evaluate("""()=>[...document.querySelectorAll('.zoneMark131')].map(m=>{const a=m.getBoundingClientRect(),b=m.querySelector('.geoLabel11').getBoundingClientRect();return [m.dataset.zone131,Math.hypot(a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2)]}).filter(x=>x[1]>45)""");assert not far,(key,far)
+    p.locator('[data-zone131="Desolace"] .geoLabel11').tap();expect(p.locator("#mapTitle11")).to_contain_text("Nijel's Point")
+    p.reload();p.locator('[data-view="fp"]').tap();expect(p.locator('[data-names131="zones"]')).to_have_attribute("aria-pressed","true")
+    p.locator('[data-names131="points"]').tap();expect(p.locator(".zoneMark131")).to_have_count(0)
     assert not errors,errors
     print("PASS compact map, visible detail, filter reset, backup reminder, profile switch in settings");b.close()
