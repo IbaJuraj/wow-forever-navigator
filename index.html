@@ -430,6 +430,7 @@ body:not(.js-ready) #pwaStatus{position:static;width:auto;height:auto;clip-path:
 .geoPlot11.zones131 .map-marker11:not(.is-here140,.is-goal140){visibility:hidden}
 .geoPlot11.zones131 .geoDot11{width:12px;height:12px;font-size:0}
 .geoPlot11.zones131 .geoDot11 *{display:none}
+@media(max-width:380px){.geoPlot11.zones131 .zoneMark131 .geoLabel11,.geoPlot11.zones131 .geoLabel11 small{font-size:9px}}
 .geoPlot11.zones131 .geoLabel11.tap131{pointer-events:auto;cursor:pointer}
 .geoPlot11.zones131 .map-marker11 .geoLabel11,.geoPlot11.zones131 .map-marker11 .geoConnector123{display:none}
 </style></head><body><main><div class="eyebrow">ALLIANCE · V1.13.1</div><h1>WoW Forever Navigator</h1>
@@ -656,7 +657,7 @@ const approximate11=new Set(['LH','TO','EV','GA','MO']);
 // Plot window in app coordinates. Chosen so that a 3:4 plot shows both continents in their real proportions.
 const extent11={ek:[0.68,124.44,-9.892,97.423],kal:[40.018,106.69,16.707,93.648]};
 // Approximate zone centres in the same app coordinates, used only to place zone names.
-const zoneCentres131={"ek":{"Tirisfal Glades":[35.8,18.0],"Silverpine Forest":[29.5,29.5],"Western Plaguelands":[54.8,21.7],"Eastern Plaguelands":[78.2,17.1],"Alterac Mountains":[45.7,27.8],"Hillsbrad Foothills":[42.5,33.2],"The Hinterlands":[62.6,27.3],"Arathi Highlands":[62.6,34.9],"Wetlands":[56.1,44.2],"Dun Morogh":[34.7,51.1],"Loch Modan":[69.1,53.1],"Searing Gorge":[36.3,59.6],"Badlands":[69.1,59.6],"Burning Steppes":[52.9,64.0],"Elwynn Forest":[37.3,69.4],"Redridge Mountains":[56.1,70.7],"Duskwood":[42.5,77.1],"Westfall":[26.4,76.5],"Deadwind Pass":[56.6,77.5],"Swamp of Sorrows":[75.3,72.4],"Blasted Lands":[72.2,80.2],"Stranglethorn Vale":[40.5,85.6],"Riverglades":[85.2,66.0]},"kal":{"Teldrassil":[60.2,22.7],"Darkshore":[66.2,33.9],"Moonglade":[73.7,31.9],"Winterspring":[82.6,34.5],"Felwood":[72.6,38.2],"Mount Hyjal":[78.3,40.7],"Azshara":[86.7,45.7],"Ashenvale":[69.4,47.3],"Stonetalon Mountains":[61.0,49.1],"Durotar":[83.5,56.3],"The Barrens":[76.6,59.4],"Desolace":[59.3,57.5],"Mulgore":[69.1,61.0],"Shen'dralas":[63.6,63.0],"Feralas":[60.0,71.0],"Dustwallow Marsh":[80.6,68.5],"Thousand Needles":[72.0,73.2],"Un'Goro Crater":[69.4,78.7],"Tanaris":[79.5,83.7],"Silithus":[61.5,83.7]}};
+const zoneCentres131={"ek":{"Tirisfal Glades":[35.8,18.0],"Silverpine Forest":[29.5,29.5],"Western Plaguelands":[54.8,21.7],"Eastern Plaguelands":[78.2,17.1],"Alterac Mountains":[45.7,27.8],"Hillsbrad Foothills":[42.5,33.2],"The Hinterlands":[62.6,27.3],"Arathi Highlands":[62.6,34.9],"Wetlands":[56.1,44.2],"Dun Morogh":[34.7,51.1],"Loch Modan":[69.1,53.1],"Searing Gorge":[36.3,59.6],"Badlands":[69.1,59.6],"Burning Steppes":[52.9,64.0],"Elwynn Forest":[37.3,69.4],"Redridge Mountains":[56.1,70.7],"Duskwood":[42.5,77.1],"Westfall":[26.4,76.5],"Deadwind Pass":[56.6,77.5],"Swamp of Sorrows":[76.9,72.4],"Blasted Lands":[73.2,80.5],"Stranglethorn Vale":[40.5,85.6],"Riverglades":[91.2,66.3]},"kal":{"Teldrassil":[60.2,22.7],"Darkshore":[66.2,33.9],"Moonglade":[73.7,31.9],"Winterspring":[82.6,34.5],"Felwood":[72.6,38.2],"Mount Hyjal":[78.3,40.7],"Azshara":[86.7,45.7],"Ashenvale":[69.4,47.3],"Stonetalon Mountains":[61.0,49.1],"Durotar":[83.5,56.3],"The Barrens":[76.6,59.4],"Desolace":[59.3,57.5],"Mulgore":[69.1,61.0],"Shen'dralas":[63.6,63.0],"Feralas":[60.0,71.0],"Dustwallow Marsh":[80.6,68.5],"Thousand Needles":[72.0,73.2],"Un'Goro Crater":[69.4,78.7],"Tanaris":[79.5,83.7],"Silithus":[61.5,83.7]}};
 const hordeZones131={"Tirisfal Glades":[5,12],"Durotar":[5,10],"Mulgore":[5,10]};
 // Private maps saved up to 1.12.5 are aligned in the previous window; keep that format and convert on display.
 const extentSaved140={ek:[24,90,10,99],kal:[45,90,21,89]};
@@ -858,10 +859,9 @@ function boot19(){
  function placeLabels124(items,dots,W,H){
   const overlap=(a,b)=>a.l<b.r+2&&a.r>b.l-2&&a.t<b.b+2&&a.b>b.t-2,clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
   for(const p of items){const {x,y,w,h}=p,raw=[];
-   if(p.center)for(const dy of [0,-5,5,-10,10,-16,16])for(const dx of [0,-10,10,-22,22,-34,34])raw.push([x-w/2+dx,y-h/2+dy]);
    for(const d of [16,26,38,52,68,84])raw.push([x-w/2,y+d],[x-w/2,y-h-d],[x+d,y-h/2],[x-w-d,y-h/2],[x+d,y+d],[x-w-d,y+d],[x+d,y-h-d],[x-w-d,y-h-d]);
    for(const k of [.2,.8])raw.push([x-w*k,y+16],[x-w*k,y-h-16]);
-   p.options=raw.map(([l,t])=>{l=clamp(l,3,W-w-3);t=clamp(t,3,H-h-3);const a={l,t,r:l+w,b:t+h};a.line=[x,y,clamp(x,a.l,a.r),clamp(y,a.t,a.b)];const len=Math.hypot(a.line[2]-x,a.line[3]-y);a.cost=len+len*len/28+(p.center?((a.l+a.r)/2-x)**2/40+((a.t+a.b)/2-y)**2/20:0);for(const o of dots)if(o.id!==p.id&&crosses124(a.line,o))a.cost+=70;return a}).filter(a=>!dots.some(o=>overlap(a,o))).sort((a,b)=>a.cost-b.cost)}
+   p.options=raw.map(([l,t])=>{l=clamp(l,3,W-w-3);t=clamp(t,3,H-h-3);const a={l,t,r:l+w,b:t+h};a.line=[x,y,clamp(x,a.l,a.r),clamp(y,a.t,a.b)];const len=Math.hypot(a.line[2]-x,a.line[3]-y);a.cost=len+len*len/28;for(const o of dots)if(o.id!==p.id&&crosses124(a.line,o))a.cost+=70;return a}).filter(a=>!dots.some(o=>overlap(a,o))).sort((a,b)=>a.cost-b.cost)}
   let best=null,seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
   for(let round=0;round<70;round++){
    const order=items.map(p=>({p,k:p.selected?-1:round===0?p.y/H:round===1?p.options.length/100:rnd()})).sort((a,b)=>a.k-b.k),done=[];let total=0;
@@ -871,11 +871,21 @@ function boot19(){
     if(best&&total>=best.total)break}
    if(!best||total<best.total)best={total,done}}
   return best?best.done:[]}
+ // Zone names start at the zone centre and push each other apart just enough not to overlap.
+ function placeZones131(items,dots,W,H){
+  const boxes=[...items.map(p=>({p,x:p.x,y:p.y,hw:p.w/2+1,hh:p.h/2+.5})),...dots.map(d=>({x:(d.l+d.r)/2,y:(d.t+d.b)/2,hw:(d.r-d.l)/2+2,hh:(d.b-d.t)/2+2}))];
+  for(let n=0;n<500;n++){const pull=n<380?.06*(1-n/380):0;let hit=false;
+   for(const a of boxes)if(a.p){a.x+=(a.p.x-a.x)*pull;a.y+=(a.p.y-a.y)*pull}
+   for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(!a.p&&!b.p)continue;const dx=b.x-a.x,dy=b.y-a.y,ox=a.hw+b.hw-Math.abs(dx),oy=a.hh+b.hh-Math.abs(dy);if(ox<=.01||oy<=.01)continue;hit=true;
+    const part=a.p&&b.p?.5:1,k=ox<oy?'x':'y',m=(ox<oy?ox*(dx<0?-1:1):oy*(dy<0?-1:1))*part*.9;if(a.p)a[k]-=m;if(b.p)b[k]+=m}
+   for(const a of boxes)if(a.p){a.x=Math.max(a.hw+2,Math.min(W-a.hw-2,a.x));a.y=Math.max(a.hh+2,Math.min(H-a.hh-2,a.y))}
+   if(!hit&&!pull)break}
+  return boxes.filter(a=>a.p).map(({p,x,y})=>{const a={l:x-p.w/2,t:y-p.h/2,r:x+p.w/2,b:y+p.h/2};a.line=[p.x,p.y,Math.max(a.l,Math.min(a.r,p.x)),Math.max(a.t,Math.min(a.b,p.y))];return {p,a}})}
  function layoutLabels11(){let omitted=0;for(const plot of $('mapGrid11').querySelectorAll('.geoPlot11')){const box=plot.getBoundingClientRect();if(!box.width||!box.height)continue;const zones=mapNames131==='zones',show=zones||$('mapLabels11').checked;
   const points=[...plot.querySelectorAll(zones?'.zoneMark131':'.map-marker11')].map(b=>{const r=b.getBoundingClientRect(),id=b.dataset.point,label=b.querySelector('.geoLabel11'),connector=b.querySelector('.geoConnector123');connector.classList.remove('visible123');label.classList.remove('placed11');label.style.visibility='';return {b,id:id||b.dataset.zone131,label,connector,center:zones,selected:!!id&&id===selectedMap11,x:r.left+r.width/2-box.left,y:r.top+r.height/2-box.top}});
   const dots=zones?[...plot.querySelectorAll('.is-here140 .geoDot11,.is-goal140 .geoDot11')].map(d=>{const r=d.getBoundingClientRect();return {id:'dot',l:r.left-box.left,r:r.right-box.left,t:r.top-box.top,b:r.bottom-box.top}}):points.map(p=>({id:p.id,l:p.x-13,r:p.x+13,t:p.y-13,b:p.y+13})),items=points.filter(p=>show||p.selected);
   for(const p of items){p.label.classList.add('placed11');p.label.style.visibility='hidden'}for(const p of items){p.w=p.label.offsetWidth;p.h=p.label.offsetHeight}
-  const placed=placeLabels124(items,dots,box.width,box.height);omitted+=items.length-placed.length;for(const p of items){p.label.classList.remove('placed11');p.label.style.visibility=''}
+  const placed=(zones?placeZones131:placeLabels124)(items,dots,box.width,box.height);omitted+=items.length-placed.length;for(const p of items){p.label.classList.remove('placed11');p.label.style.visibility=''}
   for(const {p,a} of placed){p.label.style.left=(a.l-p.x+22)+'px';p.label.style.top=(a.t-p.y+22)+'px';p.label.classList.add('placed11');const cx=a.line[2]-p.x,cy=a.line[3]-p.y;p.connector.style.width=Math.hypot(cx,cy)+'px';p.connector.style.transform='rotate('+Math.atan2(cy,cx)+'rad)';p.connector.classList.toggle('visible123',!p.center||Math.hypot(cx,cy)>6)}}
   $('mapHelp11').hidden=omitted===0||!$('mapLabels11').checked||!mapMode11;}
  window.addEventListener('resize',scheduleLabels11);
