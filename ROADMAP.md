@@ -209,3 +209,7 @@ Owner screenshots: V1.12.5, offline ready, profile (level 35) and 12/35 points p
 - Map plot is 3:4 and uses a new window so both continents keep real proportions; coastlines are our own simplified drawing. Private maps stay stored in the 1.12.5 window and are converted on display.
 - Zone ranges: 60.tools beta client table; Shen'dralas and Mount Hyjal from community guides. Moonglade has no range.
 - One name per point on every screen (map labels now use the flight point name, zone in the detail). Checked against classicwowforever.com flight list and the Wowhead dungeon overview: City of Dalaran moved to Alterac Mountains, The Deadmines, Stormwind in Elwynn Forest, Stormwind Harbor. Abbreviations (SW, IF, RFK, BFD...) remain searchable. Slovak term is "letecký bod".
+
+### 1.13.1 — zone names on the map (owner request 2027-01-01)
+- Switch above the map: flight points or zone names with levels (43 zones, approximate centres). Zones without a flight point are included. Tapping a zone opens its flight point. The choice is a local display setting, not part of the backup.
+- A pinch that ends below 120 % returns to the whole map; it cropped labels on the owner's iPhone.
